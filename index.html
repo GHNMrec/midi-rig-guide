@@ -288,9 +288,9 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
     <p class="small muted">Stored locally on this device under <span class="mono">midi_rig_guide_v2</span>. Nothing leaves the phone.</p>
   </div></details>
   <details class="acc"><summary>H4MIDI preset template</summary><div class="acc-b">
-    <p class="small muted" style="margin-top:0">Load one <span class="mono">.hxp</span> saved from HxMIDI Tools for your H4MIDI WC. Generated presets copy its header (product, firmware, serial), its mappers and its preset-switch settings, and only replace the router and filters. It is kept on this device and is not part of the JSON export.</p>
+    <p class="small muted" style="margin-top:0">Load one preset saved from HxMIDI Tools for your H4MIDI WC (on iPhone, one saved by the iPhone app). Generated presets copy its header (product, firmware, serial), its mappers and its preset-switch settings, and only replace the router and filters. It is kept on this device and is not part of the JSON export.</p>
     <div id="tplInfo" class="small" style="margin-bottom:8px"></div>
-    <div class="row"><label class="btn grow" style="position:relative;overflow:hidden">Load template .hxp<input type="file" id="tplFile" accept=".hxp,application/json" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="tplClr">Clear</button></div>
+    <div class="row"><label class="btn grow" style="position:relative;overflow:hidden">Load template .hxp<input type="file" id="tplFile" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="tplClr">Clear</button></div>
   </div></details>
 </section>
 </main>
@@ -829,7 +829,7 @@ function renderRules(){
   h+='<p class="small muted">Channel filters only act on channel messages (notes, CC, PB, AT, PC). Clock and Start/Stop are System Real-Time with no channel, so they’re controlled per input by message type.</p>';
   h+='<div class="small muted" style="margin-top:12px">H4 preset file (what the exported .hxp sets)</div><div class="rule">'+esc(hxpPlanText(hxpPlan(topo),topo))+'</div>';
   h+='<div class="row" style="margin-top:8px"><button class="btn pri grow" id="hxpOne">Export this rig (.hxp)</button>'+(state.scenes.length?'<button class="btn grow" id="hxpAll">All scenes ('+state.scenes.length+')</button>':'')+'</div>';
-  h+='<p class="small muted">HxMIDI Tools only loads presets from its own folder; a file anywhere else fails with “ProductID not found”. To find that folder, tap Save once inside HxMIDI Tools and note where it saves. Then Share → Save to Files into that folder, pick the preset slot and tap Load. Loading replaces that slot’s router, filters and mappers.'+(HXP.verified?'':' <b style="color:#FDE68A">Preset encoding not yet verified against your unit.</b>')+'</p>';
+  h+='<p class="small muted">On iPhone: first load a preset saved by HxMIDI Tools on the iPhone as the template (Gear). Export, then Share → Save to Files into the HxMIDI Tools folder, pick the preset slot and tap Load. iPhone exports have no file extension, like the ones HxMIDI Tools saves. Loading replaces that slot’s router, filters and mappers.'+(HXP.verified?'':' <b style="color:#FDE68A">Preset encoding not yet verified against your unit.</b>')+'</p>';
   box.innerHTML=h;
   box.querySelector('#hxpOne').onclick=()=>document.getElementById('scExp').click();
   const all=box.querySelector('#hxpAll'); if(all) all.onclick=()=>exportPresets(state.scenes.map(sc=>({name:sc.name,topo:topoForScene(sc)})));
@@ -1247,7 +1247,10 @@ function hxpEncode(p,name){
   return base;
 }
 const hxpText=o=>JSON.stringify(o,null,2).replace(/\n/g,'\r\n');
-function hxpFile(t,name){ const o=hxpEncode(hxpPlan(t),name); return {name:o.PresetName+'.hxp',text:hxpText(o)}; }
+// HxMIDI Tools on iOS saves presets with no file extension and fails to load .hxp files ("ProductID not found").
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HXP_EXT=IOS?'':'.hxp';
+function hxpFile(t,name){ const o=hxpEncode(hxpPlan(t),name); return {name:o.PresetName+HXP_EXT,text:hxpText(o)}; }
 // Share sheet on iPhone (Save to Files / open in HxMIDI Tools); plain download elsewhere.
 async function deliverFiles(files){
   const fs=files.map(f=>new File([f.text],f.name,{type:'application/octet-stream'}));
@@ -1259,7 +1262,7 @@ function exportPresets(list){ // list: [{name, topo}]
   const files=[], errs=[];
   list.forEach(x=>{ try{ files.push(hxpFile(x.topo,x.name)); }catch(e){ errs.push(x.name+': '+e.message); } });
   if(errs.length){ toastWarn(errs[0]); return; }
-  const seen={}; files.forEach(f=>{ const b=f.name.replace(/\.hxp$/,''); if(seen[b]){ f.name=(b.slice(0,14)+' '+(++seen[b])).trim()+'.hxp'; } else seen[b]=1; });
+  const seen={}; files.forEach(f=>{ const b=f.name.replace(/\.hxp$/,''); if(seen[b]){ f.name=(b.slice(0,14)+' '+(++seen[b])).trim()+HXP_EXT; } else seen[b]=1; });
   deliverFiles(files);
   if(!hxpTemplate()) setTimeout(()=>toastInfo('Tip: load a template .hxp under Gear so presets carry your unit’s exact header.'),2800);
 }
