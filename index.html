@@ -32,6 +32,11 @@ button{cursor:pointer}
 .mono{font-family:var(--mono)}
 header{position:sticky;top:0;z-index:20;background:rgba(11,13,16,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(var(--sat) + 10px) 16px 10px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
 header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.01em;flex:1}
+.awake{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border-radius:999px;border:1px solid var(--bd2);background:transparent;color:var(--mu);transition:background .2s,color .2s,border-color .2s}
+.awake[hidden]{display:none}
+.awake svg{width:20px;height:20px}
+.awake[aria-pressed=true]{background:var(--din);border-color:var(--din);color:var(--bg)}
+.awake:focus-visible{outline:2px solid var(--din);outline-offset:2px}
 .mode-chip{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:999px;border:1px solid var(--bd2);color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
 main{padding:12px 12px calc(96px + var(--sab))}
 .tab{display:none}.tab.on{display:block}
@@ -182,6 +187,7 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
 <header>
   <h1>MIDI Rig Guide</h1>
   <span class="mode-chip" id="modeChip">JAM</span>
+  <button class="awake" id="awakeBtn" aria-pressed="false" aria-label="Keep screen awake" title="Keep screen awake" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
 </header>
 
 <main>
@@ -1012,9 +1018,14 @@ document.getElementById('t-chan').addEventListener('change',ev=>{
 });
 
 /* ================= CC TAB ================= */
-let ccDev='all', ccQ='', ccActive=false;
+const CCV_KEY='midi_rig_guide_ccview';
+let ccDev=null, ccQ='', ccActive=true;
+try{ const v=JSON.parse(localStorage.getItem(CCV_KEY))||{}; if(v.dev) ccDev=v.dev; if(v.active===false) ccActive=false; }catch(e){}
+const saveCCView=()=>{ try{ localStorage.setItem(CCV_KEY,JSON.stringify({dev:ccDev,active:ccActive})); }catch(e){} };
 function renderCCs(){
-  const devs=state.devices.filter(d=>d.channelMode!=='none'||d.ccs.length);
+  const devs=state.devices.filter(d=>(d.channelMode!=='none'||d.ccs.length)&&(!ccActive||isActive(d)));
+  // Default to the first device in play with a CC map; fall back when the remembered one is gone or inactive.
+  if(!ccDev||(ccDev!=='all'&&!devs.some(d=>d.id===ccDev))) ccDev=(devs.find(d=>d.ccs.length)||{id:'all'}).id;
   document.getElementById('ccPills').innerHTML=['all'].concat(devs.map(d=>d.id)).map(id=>'<button class="pill" data-d="'+esc(id)+'" aria-pressed="'+(ccDev===id)+'">'+(id==='all'?'All':esc(dev(id).short))+(id!=='all'?' <span class="mono" style="opacity:.6">'+dev(id).ccs.length+'</span>':'')+'</button>').join('');
   document.getElementById('ccAct').checked=ccActive;
   const q=ccQ.trim().toLowerCase(), qn=/^\d+$/.test(q)?+q:null;
@@ -1036,8 +1047,8 @@ function renderCCs(){
   document.getElementById('ccList').innerHTML=h||'<div class="empty">No CCs match “'+esc(ccQ)+'”.</div>';
 }
 document.getElementById('ccQ').addEventListener('input',e=>{ ccQ=e.target.value; renderCCs(); });
-document.getElementById('ccPills').addEventListener('click',e=>{ const b=e.target.closest('[data-d]'); if(b){ ccDev=b.dataset.d; renderCCs(); } });
-document.getElementById('ccAct').addEventListener('change',e=>{ ccActive=e.target.checked; renderCCs(); });
+document.getElementById('ccPills').addEventListener('click',e=>{ const b=e.target.closest('[data-d]'); if(b){ ccDev=b.dataset.d; saveCCView(); renderCCs(); } });
+document.getElementById('ccAct').addEventListener('change',e=>{ ccActive=e.target.checked; saveCCView(); renderCCs(); });
 
 /* ================= SMART PASTE ================= */
 function parseNum(tok,bareHex){
@@ -1373,6 +1384,26 @@ function showTab(t){
 document.querySelectorAll('nav.tb button').forEach(b=>b.onclick=()=>{ showTab(b.dataset.tab); try{ history.replaceState(null,'','#'+b.dataset.tab); }catch(e){} });
 window.addEventListener('hashchange',()=>{ try{ const h=location.hash.slice(1); if(h&&h!==TAB) showTab(h); }catch(e){} });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) kick(); });
+/* Keep screen awake on stage (Screen Wake Lock). The choice persists; iOS drops the lock when the app is
+   backgrounded, so it is re-requested on return. Low Power Mode can refuse it. */
+(()=>{
+  const btn=document.getElementById('awakeBtn'), KEYA='midi_rig_guide_awake'; let lock=null;
+  if(!btn||!('wakeLock' in navigator)) return;
+  const want=()=>{ try{ return localStorage.getItem(KEYA)==='1'; }catch(e){ return false; } };
+  const held=()=>!!(lock&&!lock.released);
+  const sync=()=>btn.setAttribute('aria-pressed',held());
+  async function hold(on,quiet){
+    try{ if(on&&!held()){ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',sync); }
+         else if(!on&&held()){ await lock.release(); lock=null; } }
+    catch(e){ if(!quiet){ try{ localStorage.setItem(KEYA,'0'); }catch(_){} toastWarn('iOS didn’t allow keeping the screen awake. Low Power Mode can block it.'); } }
+    sync();
+  }
+  btn.hidden=false;
+  btn.onclick=async()=>{ const on=!held(); try{ localStorage.setItem(KEYA,on?'1':'0'); }catch(e){}
+    await hold(on,false); if(held()===on) toastInfo(on?'Screen stays awake while the app is open.':'Screen can sleep again.'); };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&want()) hold(true,true); });
+  if(want()) hold(true,true);
+})();
 document.getElementById('objSeg').onclick=e=>{ const b=e.target.closest('[data-obj]'); if(!b) return; state.session.objective=b.dataset.obj; state.session.seqIds=null; if(state.session.clockMaster==='daw'&&b.dataset.obj==='jamming') state.session.clockMaster='auto'; save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('mSel').onchange=e=>{ state.session.clockMaster=e.target.value; save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('seqPills').onclick=e=>{ const b=e.target.closest('[data-seq]'); if(!b) return; const ids=Array.isArray(state.session.seqIds)?state.session.seqIds.slice():autoSeqs(); const i=ids.indexOf(b.dataset.seq); if(i>=0) ids.splice(i,1); else ids.push(b.dataset.seq); state.session.seqIds=ids; save(); renderAll(); };
