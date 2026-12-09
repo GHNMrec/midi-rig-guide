@@ -9,7 +9,8 @@ A single-page phone app for a dawless MIDI rig built around a Nome II clock, a C
 ## Scenes and H4 presets
 - **Scenes** (top of the Patch tab) save the whole rig setup: mode, clock master, sequencers, active gear, channels and BPM.
 - **H4 preset ⇩** exports the current rig or scene as an HxMIDI Tools preset (`.hxp`). On iPhone the share sheet opens:
-  1. Save the file to Files › HxMIDI Tools.
+  1. Save the file into HxMIDI Tools' own folder. Presets anywhere else fail to load with "ProductID not found".
+     To find the folder, tap Save once inside HxMIDI Tools and note where the file goes.
   2. In HxMIDI Tools, pick a preset slot and tap Load.
   3. Switch slots on stage with the H4 button or a MIDI message.
 - **Gear › H4MIDI preset template:** load one `.hxp` saved from your unit, so exports keep its exact header, mappers

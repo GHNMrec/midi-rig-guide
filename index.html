@@ -829,7 +829,7 @@ function renderRules(){
   h+='<p class="small muted">Channel filters only act on channel messages (notes, CC, PB, AT, PC). Clock and Start/Stop are System Real-Time with no channel, so they’re controlled per input by message type.</p>';
   h+='<div class="small muted" style="margin-top:12px">H4 preset file (what the exported .hxp sets)</div><div class="rule">'+esc(hxpPlanText(hxpPlan(topo),topo))+'</div>';
   h+='<div class="row" style="margin-top:8px"><button class="btn pri grow" id="hxpOne">Export this rig (.hxp)</button>'+(state.scenes.length?'<button class="btn grow" id="hxpAll">All scenes ('+state.scenes.length+')</button>':'')+'</div>';
-  h+='<p class="small muted">On iPhone: Share → Save to Files › HxMIDI Tools, then in HxMIDI Tools choose the preset slot and tap Load. Loading replaces that slot’s router, filters and mappers.'+(HXP.verified?'':' <b style="color:#FDE68A">Preset encoding not yet verified against your unit.</b>')+'</p>';
+  h+='<p class="small muted">HxMIDI Tools only loads presets from its own folder; a file anywhere else fails with “ProductID not found”. To find that folder, tap Save once inside HxMIDI Tools and note where it saves. Then Share → Save to Files into that folder, pick the preset slot and tap Load. Loading replaces that slot’s router, filters and mappers.'+(HXP.verified?'':' <b style="color:#FDE68A">Preset encoding not yet verified against your unit.</b>')+'</p>';
   box.innerHTML=h;
   box.querySelector('#hxpOne').onclick=()=>document.getElementById('scExp').click();
   const all=box.querySelector('#hxpAll'); if(all) all.onclick=()=>exportPresets(state.scenes.map(sc=>({name:sc.name,topo:topoForScene(sc)})));
