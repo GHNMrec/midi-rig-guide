@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="MIDI Rig">
 <meta name="theme-color" content="#0B0D10">
 <title>MIDI Rig &amp; CC Guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
 <style>
 :root{
   --bg:#0B0D10; --s1:#14181F; --s2:#1D232D; --s3:#252D39; --bd:#2A3240; --bd2:#3A4456;
@@ -184,6 +187,12 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
 <main>
 <!-- PATCH -->
 <section class="tab on" id="t-patch" role="tabpanel" aria-labelledby="tb-patch">
+  <div class="card" id="sceneCard">
+    <h2>Scenes</h2>
+    <div class="row"><select class="inp grow" id="scSel" aria-label="Scene"></select><button class="btn" id="scNew">Save as…</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="scUpd">Update</button><button class="btn sm" id="scRen">Edit</button><button class="btn sm warn" id="scDel">Delete</button><span class="grow"></span><button class="btn sm pri" id="scExp">H4 preset ⇩</button></div>
+    <p class="small muted" id="scHint" style="margin:8px 2px 0"></p>
+  </div>
   <div class="card">
     <h2>Session</h2>
     <div class="seg" role="group" aria-label="Session objective" id="objSeg">
@@ -278,6 +287,11 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
     <button class="btn warn" id="rstBtn" style="width:100%">Reset to default rig</button>
     <p class="small muted">Stored locally on this device under <span class="mono">midi_rig_guide_v2</span>. Nothing leaves the phone.</p>
   </div></details>
+  <details class="acc"><summary>H4MIDI preset template</summary><div class="acc-b">
+    <p class="small muted" style="margin-top:0">Load one <span class="mono">.hxp</span> saved from HxMIDI Tools for your H4MIDI WC. Generated presets copy its header (product, firmware, serial), its mappers and its preset-switch settings, and only replace the router and filters. It is kept on this device and is not part of the JSON export.</p>
+    <div id="tplInfo" class="small" style="margin-bottom:8px"></div>
+    <div class="row"><label class="btn grow" style="position:relative;overflow:hidden">Load template .hxp<input type="file" id="tplFile" accept=".hxp,application/json" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="tplClr">Clear</button></div>
+  </div></details>
 </section>
 </main>
 
@@ -358,12 +372,28 @@ function normDev(d){
   d.ccs=(Array.isArray(d.ccs)?d.ccs:[]).filter(c=>c&&Number.isInteger(+c.cc)).map(c=>({cc:+c.cc,param:String(c.param||''),notes:String(c.notes||''),sec:c.sec?String(c.sec):undefined}));
   return d;
 }
-function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null},devices:devs}; }
+function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null},devices:devs,scenes:[]}; }
+function normScene(sc,devices){
+  if(!sc||typeof sc!=='object') return null;
+  const ids=new Set(devices.map(d=>d.id)), chans={};
+  Object.entries(sc.channels&&typeof sc.channels==='object'?sc.channels:{}).forEach(([id,arr])=>{ if(ids.has(id)&&Array.isArray(arr)) chans[id]=arr.map(normCh); });
+  return {
+    id:String(sc.id||('sc_'+Math.random().toString(36).slice(2,8))),
+    name:String(sc.name||'Scene').slice(0,40),
+    slot:[1,2,3,4].includes(+sc.slot)?+sc.slot:null,
+    objective:['jamming','recording','hybrid'].includes(sc.objective)?sc.objective:'jamming',
+    clockMaster:typeof sc.clockMaster==='string'?sc.clockMaster:'auto',
+    seqIds:Array.isArray(sc.seqIds)?sc.seqIds.filter(id=>ids.has(id)):null,
+    activeIds:(Array.isArray(sc.activeIds)?sc.activeIds:[]).filter(id=>ids.has(id)),
+    bpm:clamp(+sc.bpm||128,30,400),
+    channels:chans
+  };
+}
 function loadState(obj){
   let s=obj||null;
   if(!s){ try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){ s=null; } }
   if(!s||!Array.isArray(s.devices)) return fresh();
-  s.session=Object.assign({objective:'jamming',activeIds:[],patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null},s.session||{});
+  s.session=Object.assign({objective:'jamming',activeIds:[],patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null},s.session||{});
   s.session.objective=LEGACY_OBJ[s.session.objective]||s.session.objective;
   if(!['jamming','recording','hybrid'].includes(s.session.objective)) s.session.objective='jamming';
   s.devices=s.devices.map(normDev);
@@ -382,10 +412,12 @@ function loadState(obj){
   s.session.activeIds=(s.session.activeIds||[]).filter(id=>s.devices.some(d=>d.id===id));
   if(typeof s.session.patchedCables!=='object'||!s.session.patchedCables) s.session.patchedCables={};
   s.session.bpm=clamp(+s.session.bpm||128,30,400);
+  s.scenes=(Array.isArray(s.scenes)?s.scenes:[]).map(sc=>normScene(sc,s.devices)).filter(Boolean);
+  if(!s.scenes.some(sc=>sc.id===s.session.sceneId)) s.session.sceneId=null;
   return s;
 }
 let storeWarned=false;
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ if(!storeWarned){ storeWarned=true; setTimeout(()=>toastWarn('This viewer blocks storage, so changes reset on reload. Open the file in Safari to keep them.'),600); } } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ if(!storeWarned){ storeWarned=true; setTimeout(()=>toastWarn('This viewer blocks storage, so changes reset on reload. Open the app from its web address or Home Screen icon to keep them.'),600); } } }
 const dev=id=>state.devices.find(d=>d.id===id);
 const isActive=d=>state.session.activeIds.includes(d.id);
 const activeDevs=()=>state.devices.filter(isActive);
@@ -795,7 +827,12 @@ function renderRules(){
   const free=Array.from({length:r.dinOut},(_,i)=>'out'+(i+1)).filter(p=>!outs.some(e=>e.from.port===p));
   if(free.length) h+='<p class="small muted">Spare: '+free.map(p=>p.toUpperCase()).join(', ')+'</p>';
   h+='<p class="small muted">Channel filters only act on channel messages (notes, CC, PB, AT, PC). Clock and Start/Stop are System Real-Time with no channel, so they’re controlled per input by message type.</p>';
+  h+='<div class="small muted" style="margin-top:12px">H4 preset file (what the exported .hxp sets)</div><div class="rule">'+esc(hxpPlanText(hxpPlan(topo),topo))+'</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn pri grow" id="hxpOne">Export this rig (.hxp)</button>'+(state.scenes.length?'<button class="btn grow" id="hxpAll">All scenes ('+state.scenes.length+')</button>':'')+'</div>';
+  h+='<p class="small muted">On iPhone: Share → Save to Files › HxMIDI Tools, then in HxMIDI Tools choose the preset slot and tap Load. Loading replaces that slot’s router, filters and mappers.'+(HXP.verified?'':' <b style="color:#FDE68A">Preset encoding not yet verified against your unit.</b>')+'</p>';
   box.innerHTML=h;
+  box.querySelector('#hxpOne').onclick=()=>document.getElementById('scExp').click();
+  const all=box.querySelector('#hxpAll'); if(all) all.onclick=()=>exportPresets(state.scenes.map(sc=>({name:sc.name,topo:topoForScene(sc)})));
 }
 function renderSettings(){
   const box=document.getElementById('setBox');
@@ -853,6 +890,7 @@ function srcEdges(id){ const n=topo.nodes.get(id); if(!n) return [];
 function fwdEdges(id){ const n=topo.nodes.get(id); if(!n) return [];
   if(n.kind==='clock'||n.kind==='router'||n.kind==='splitter') return topo.edges.filter(e=>e.from.node===id&&!e.from.port.startsWith('usb'));
   if(n.kind==='dev') return topo.edges.filter(e=>e.from.node===id&&e.from.port==='thru');
+  if(n.kind==='iface') return topo.edges.filter(e=>e.from.node===id&&e.from.port==='out'); // Ableton → interface USB → its DIN OUT
   return []; }
 function passes(e,pkt,inPort){
   if(e.medium==='audio') return false;
@@ -1093,7 +1131,7 @@ function openEditor(id){
   body.addEventListener('input',e=>{ const t=e.target; if(t.dataset.f&&t.type!=='checkbox') d[t.dataset.f]=['dinIn','dinOut','dinThru','usbHost'].includes(t.dataset.f)?+t.value:t.value; if(t.dataset.sl!==undefined) d.channels[+t.dataset.sl].label=t.value; });
   body.addEventListener('change',e=>{ const t=e.target; if(t.dataset.f==='usb') d.usb=t.checked; if(t.dataset.f==='channelMode'){ d.channelMode=t.value; if(t.value!=='none'&&!d.channels.length) d.channels=[{label:'Main',ch:null}]; body.querySelector('#slots').innerHTML=slots(); sync(); } if(t.dataset.sc!==undefined) d.channels[+t.dataset.sc].ch=normCh(t.value); });
   body.addEventListener('click',e=>{ const t=e.target; if(t.id==='addSlot'){ d.channels.push({label:'Slot '+(d.channels.length+1),ch:null}); body.querySelector('#slots').innerHTML=slots(); } if(t.dataset.sd!==undefined){ d.channels.splice(+t.dataset.sd,1); body.querySelector('#slots').innerHTML=slots(); }
-    if(t.id==='delDev') ask('Delete '+d.name+'?','This also removes its CC list and channel slots.','Delete',()=>{ state.devices=state.devices.filter(x=>x.id!==id); state.session.activeIds=state.session.activeIds.filter(x=>x!==id); if(state.session.clockMaster===id) state.session.clockMaster='auto'; save(); renderAll(); }); });
+    if(t.id==='delDev') ask('Delete '+d.name+'?','This also removes its CC list and channel slots.','Delete',()=>{ state.devices=state.devices.filter(x=>x.id!==id); state.session.activeIds=state.session.activeIds.filter(x=>x!==id); pruneDevice(id); save(); renderAll(); }); });
   ok.onclick=()=>{ if(!d.name.trim()){ body.querySelector('[data-f=name]').focus(); return; }
     if(isNew) d.id=d.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)+'_'+Math.random().toString(36).slice(2,5);
     const nd=normDev(d); if(!nd.short||isNew&&!body.querySelector('[data-f=short]').value) nd.short=normDev({name:nd.name}).short;
@@ -1121,7 +1159,165 @@ document.getElementById('impBtn').onclick=()=>{
   body.querySelector('#impFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>body.querySelector('#impTxt').value=r.result; r.readAsText(f); };
   go.onclick=()=>{ try{ const o=JSON.parse(body.querySelector('#impTxt').value); if(!o||!Array.isArray(o.devices)) throw new Error('Missing "devices" array'); state=loadState(o); save(); closeSheet(); renderAll(); toastInfo('Rig imported.'); }catch(err){ body.querySelector('#impErr').textContent='Import failed: '+err.message; } };
 };
-document.getElementById('rstBtn').onclick=()=>ask('Reset to the default rig?','Custom gear, channel edits and imported CCs will be lost.','Reset',()=>{ state=fresh(); save(); renderAll(); });
+document.getElementById('rstBtn').onclick=()=>ask('Reset to the default rig?','Custom gear, channel edits, imported CCs and scenes will be lost.','Reset',()=>{ state=fresh(); save(); renderAll(); });
+
+/* ================= HXP FORMAT (HxMIDI Tools preset file, H4MIDI WC) =================
+   An .hxp is JSON written by HxMIDI Tools (2-space indent, CRLF). Keys, in file order:
+   ProductID "1F", Product, Firmware, Software, Serial, Activated, PresetName (<=16 ASCII),
+   Router[36], FilterChannels[72], FilterStatus[72]   (uppercase hex strings, no padding: "0", "2000")
+   Mapper[16] {inVal1Val2,outVal1Val2,cfg1..cfg4}, PresetSetting.
+   HxMIDI Tools rejects a file whose ProductID doesn't match the connected unit; a set filter bit BLOCKS.
+   The index/bit tables below come from calibration exports (single-change presets saved from HxMIDI Tools).
+   Any entry still null makes export refuse rather than guess. */
+const HXP={
+  verified:false,
+  routerLen:36, filterLen:72, mapperLen:16,
+  inRow:{in1:null,in2:null,usb:null,host1:null},    // Router[] entry for an input port (hostN = host1 + N-1)
+  outBit:{out1:null,out2:null,usb:null,host1:null},  // bit inside a Router[] entry for an output port
+  fIn:{in1:null,in2:null,usb:null,host1:null},       // FilterChannels/FilterStatus entry for an input port
+  fOut:{out1:null,out2:null,usb:null,host1:null},    // ... for an output port
+  chBit:null,                                        // c => bit in FilterChannels for MIDI channel c
+  rtMask:null                                        // FilterStatus bits: Clock + Start + Continue + Stop + SPP
+};
+const HXP_TPL_KEY='midi_rig_guide_hxp_template';
+const HXP_MAPPER0=()=>Array.from({length:HXP.mapperLen},()=>({inVal1Val2:'7F007F00',outVal1Val2:'7F007F00',cfg1:'F00F0F',cfg2:'5A000187',cfg3:'0',cfg4:'0'}));
+const HXP_HEADER0=()=>({ProductID:'1F',Product:'H4MIDI WC',Firmware:'4.7',Software:'8.6',Serial:'',Activated:'10',PresetName:'',Router:[],FilterChannels:[],FilterStatus:[],Mapper:HXP_MAPPER0(),PresetSetting:'4300'});
+function hxpTemplate(){ try{ const t=JSON.parse(localStorage.getItem(HXP_TPL_KEY)); return t&&t.ProductID?t:null; }catch(e){ return null; } }
+function hxpCheck(o){
+  if(!o||typeof o!=='object') throw new Error('Not a JSON object.');
+  if(String(o.ProductID).toUpperCase()!=='1F') throw new Error('This preset is for '+(o.Product||'another product')+', not the H4MIDI WC.');
+  [['Router',HXP.routerLen],['FilterChannels',HXP.filterLen],['FilterStatus',HXP.filterLen],['Mapper',HXP.mapperLen]].forEach(([k,n])=>{ if(!Array.isArray(o[k])||o[k].length!==n) throw new Error(k+' should have '+n+' entries.'); });
+  return o;
+}
+function hxpName(s){ const n=String(s||'').replace(/[^A-Za-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().slice(0,16).trim(); return n||'RIG'; }
+function hxpIdx(map,port){ if(map[port]!=null) return map[port]; const m=/^host(\d+)$/.exec(port); return m&&map.host1!=null?map.host1+(+m[1])-1:null; }
+const portName=p=>p==='usb'?'USB-C 1':(p.startsWith('host')?'USB-A host '+p.slice(4):p.toUpperCase().replace(/(\D+)(\d)/,'$1 $2'));
+const RT_NAMES='Clock, Start, Continue, Stop, SPP';
+
+/* ================= HXP GENERATOR ================= */
+// What the H4 must do for topology t, in port terms (independent of the file encoding).
+function hxpPlan(t){
+  const p={routes:[],inRT:[],outs:[],errs:[]};
+  if(!t.router){ p.errs.push('No H4MIDI router is active in this rig.'); return p; }
+  t.edges.filter(e=>e.from.node===t.router.id&&e.routes).forEach(e=>{
+    const pass=new Set(); let rt=false;
+    e.routes.forEach(r=>{ p.routes.push({from:r.from,to:e.from.port}); r.chans.forEach(c=>pass.add(c)); if(r.clk) rt=true; });
+    p.outs.push({port:e.from.port,dev:e.to.node,pass,blockRT:!rt});
+  });
+  t.inputs.filter(i=>!i.clk).forEach(i=>p.inRT.push(i.port));
+  return p;
+}
+function hxpPlanText(p,t){
+  if(p.errs.length) return p.errs.join('\n');
+  const own=port=>{ const i=t.inputs.find(x=>x.port===port); return i?(i.owner==='daw'?'Ableton':dev(i.owner).short):'?'; };
+  const L=[];
+  L.push('ROUTER (everything else off)');
+  p.outs.forEach(o=>{ const ins=p.routes.filter(r=>r.to===o.port).map(r=>portName(r.from)+' ('+own(r.from)+')'); L.push('  '+portName(o.port)+' → '+dev(o.dev).short+'  ⇐  '+ins.join(' + ')); });
+  L.push('INPUT FILTERS');
+  if(p.inRT.length) p.inRT.forEach(port=>L.push('  '+portName(port)+' ('+own(port)+'): block '+RT_NAMES)); else L.push('  none');
+  L.push('OUTPUT FILTERS');
+  p.outs.forEach(o=>{ const blk=[]; for(let c=1;c<=16;c++) if(!o.pass.has(c)) blk.push(c);
+    L.push('  '+portName(o.port)+': '+(blk.length===16?'block all channels':(blk.length?'pass Ch '+fmtCh(o.pass)+', block Ch '+fmtCh(new Set(blk)):'all channels'))+(o.blockRT?'; block '+RT_NAMES:'')); });
+  return L.join('\n');
+}
+function hxpEncode(p,name){
+  if(p.errs.length) throw new Error(p.errs.join(' '));
+  const miss=new Set();
+  const at=(map,port,what)=>{ const v=hxpIdx(map,port); if(v==null) miss.add(what+' '+portName(port)); return v; };
+  const R=Array(HXP.routerLen).fill(0), FC=Array(HXP.filterLen).fill(0), FS=Array(HXP.filterLen).fill(0);
+  p.routes.forEach(r=>{ const i=at(HXP.inRow,r.from,'router input'), b=at(HXP.outBit,r.to,'router output'); if(i!=null&&b!=null) R[i]|=1<<b; });
+  if(HXP.rtMask==null&&(p.inRT.length||p.outs.some(o=>o.blockRT))) miss.add('real-time filter bits');
+  if(!HXP.chBit&&p.outs.some(o=>o.pass.size<16)) miss.add('channel filter bits');
+  if(!miss.size){
+    p.inRT.forEach(port=>{ const i=at(HXP.fIn,port,'input filter'); if(i!=null) FS[i]|=HXP.rtMask; });
+    p.outs.forEach(o=>{ const i=at(HXP.fOut,o.port,'output filter'); if(i==null) return; let m=0; for(let c=1;c<=16;c++) if(!o.pass.has(c)) m|=1<<HXP.chBit(c); FC[i]|=m; if(o.blockRT) FS[i]|=HXP.rtMask; });
+  }
+  if(miss.size) throw new Error('The H4 preset format isn’t fully decoded yet (missing: '+[...miss].join(', ')+'). Run the calibration first.');
+  const hex=v=>(v>>>0).toString(16).toUpperCase();
+  const tpl=hxpTemplate(), base=tpl?JSON.parse(JSON.stringify(tpl)):HXP_HEADER0();
+  if(!Array.isArray(base.Mapper)||base.Mapper.length!==HXP.mapperLen) base.Mapper=HXP_MAPPER0();
+  base.PresetName=hxpName(name); base.Router=R.map(hex); base.FilterChannels=FC.map(hex); base.FilterStatus=FS.map(hex);
+  return base;
+}
+const hxpText=o=>JSON.stringify(o,null,2).replace(/\n/g,'\r\n');
+function hxpFile(t,name){ const o=hxpEncode(hxpPlan(t),name); return {name:o.PresetName+'.hxp',text:hxpText(o)}; }
+// Share sheet on iPhone (Save to Files / open in HxMIDI Tools); plain download elsewhere.
+async function deliverFiles(files){
+  const fs=files.map(f=>new File([f.text],f.name,{type:'application/octet-stream'}));
+  try{ if(navigator.canShare&&navigator.share&&navigator.canShare({files:fs})){ await navigator.share({files:fs}); return; } }
+  catch(e){ if(e&&e.name==='AbortError') return; }
+  fs.forEach((f,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); },i*400));
+}
+function exportPresets(list){ // list: [{name, topo}]
+  const files=[], errs=[];
+  list.forEach(x=>{ try{ files.push(hxpFile(x.topo,x.name)); }catch(e){ errs.push(x.name+': '+e.message); } });
+  if(errs.length){ toastWarn(errs[0]); return; }
+  const seen={}; files.forEach(f=>{ const b=f.name.replace(/\.hxp$/,''); if(seen[b]){ f.name=(b.slice(0,14)+' '+(++seen[b])).trim()+'.hxp'; } else seen[b]=1; });
+  deliverFiles(files);
+  if(!hxpTemplate()) setTimeout(()=>toastInfo('Tip: load a template .hxp under Gear so presets carry your unit’s exact header.'),2800);
+}
+function renderTemplate(){
+  const t=hxpTemplate(), box=document.getElementById('tplInfo'); if(!box) return;
+  box.innerHTML=t?'<span class="badge ok">Loaded</span> '+esc(t.Product||'')+' · firmware '+esc(t.Firmware||'?')+' · HxMIDI Tools '+esc(t.Software||'?')+' · from “'+esc(t.PresetName||'')+'”':'<span class="badge">None</span> <span class="muted">Built-in H4MIDI WC header is used.</span>';
+}
+document.getElementById('tplFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const o=hxpCheck(JSON.parse(r.result)); localStorage.setItem(HXP_TPL_KEY,JSON.stringify(o)); renderTemplate(); toastInfo('Template loaded from “'+(o.PresetName||f.name)+'”.'); }catch(err){ toastWarn('Template rejected: '+err.message); } e.target.value=''; };
+  r.readAsText(f); };
+document.getElementById('tplClr').onclick=()=>{ try{ localStorage.removeItem(HXP_TPL_KEY); }catch(e){} renderTemplate(); };
+
+/* ================= SCENES ================= */
+const curScene=()=>state.scenes.find(s=>s.id===state.session.sceneId)||null;
+function snapshotRig(){
+  const S=state.session, ch={};
+  state.devices.forEach(d=>{ if(d.channels.length) ch[d.id]=d.channels.map(s=>s.ch); });
+  return {objective:S.objective,clockMaster:S.clockMaster,seqIds:Array.isArray(S.seqIds)?S.seqIds.slice():null,activeIds:S.activeIds.slice(),bpm:S.bpm,channels:ch};
+}
+function applySceneData(sc){
+  const S=state.session;
+  S.objective=sc.objective; S.clockMaster=sc.clockMaster; S.seqIds=Array.isArray(sc.seqIds)?sc.seqIds.slice():null;
+  S.activeIds=sc.activeIds.filter(id=>dev(id)); S.bpm=sc.bpm;
+  Object.entries(sc.channels||{}).forEach(([id,arr])=>{ const d=dev(id); if(d) arr.forEach((c,i)=>{ if(d.channels[i]) d.channels[i].ch=c; }); });
+}
+const sceneKey=sc=>JSON.stringify([sc.objective,sc.clockMaster,sc.seqIds,[...sc.activeIds].sort(),sc.bpm,Object.keys(sc.channels).sort().map(k=>[k,sc.channels[k]])]);
+const sceneDirty=sc=>sceneKey(snapshotRig())!==sceneKey(sc);
+function topoForScene(sc){ const snap=snapshotRig(); applySceneData(sc); const t=computeTopology(); applySceneData(snap); return t; }
+function renderScenes(){
+  const sc=curScene(), sel=document.getElementById('scSel');
+  sel.innerHTML=(sc?'':'<option value="">Current rig (not saved as a scene)</option>')+state.scenes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+(s.slot?'  · H4 slot '+s.slot:'')+(s===sc&&sceneDirty(s)?'  (edited)':'')+'</option>').join('');
+  sel.value=sc?sc.id:'';
+  ['scUpd','scRen','scDel'].forEach(id=>document.getElementById(id).disabled=!sc);
+  const dirty=sc&&sceneDirty(sc);
+  document.getElementById('scHint').innerHTML=!state.scenes.length?'Set up the rig below, then <b>Save as…</b> to keep it as a scene. Each scene exports as an HxMIDI Tools preset.':
+    (dirty?'Edited since it was saved. <b>Update</b> keeps the changes in “'+esc(sc.name)+'”.':
+    (sc&&sc.slot?'Load this preset into H4 preset slot '+sc.slot+' in HxMIDI Tools. On stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools › Settings.':'Export, then in HxMIDI Tools pick a preset slot and tap Load.'));
+}
+function openSceneSheet(sc){
+  const isNew=!sc, body=document.createElement('div');
+  body.innerHTML='<label class="fld"><span>Scene name (the H4 preset name is the first 16 letters/digits)</span><input class="inp" id="scName" maxlength="40" value="'+esc(sc?sc.name:'')+'" placeholder="e.g. JAM SYNTAKT"></label>'+
+    '<p class="small muted" id="scNm" style="margin:-4px 2px 10px"></p>'+
+    '<label class="fld"><span>H4 preset slot (reminder only)</span><select class="inp" id="scSlot"><option value="">None</option>'+[1,2,3,4].map(n=>'<option value="'+n+'"'+(sc&&sc.slot===n?' selected':'')+'>Slot '+n+'</option>').join('')+'</select></label>';
+  const ok=document.createElement('button'); ok.className='btn pri'; ok.textContent=isNew?'Save scene':'Save';
+  const cn=document.createElement('button'); cn.className='btn'; cn.textContent='Cancel'; cn.onclick=closeSheet;
+  openSheet(isNew?'Save rig as scene':'Edit scene',body,[cn,ok]);
+  const nm=body.querySelector('#scName'), hint=()=>{ body.querySelector('#scNm').textContent='H4 preset name: '+hxpName(nm.value); }; hint(); nm.oninput=hint;
+  ok.onclick=()=>{ const name=nm.value.trim(); if(!name){ nm.focus(); return; } const slot=+body.querySelector('#scSlot').value||null;
+    if(isNew){ const s=normScene(Object.assign(snapshotRig(),{name,slot}),state.devices); state.scenes.push(s); state.session.sceneId=s.id; }
+    else { sc.name=name.slice(0,40); sc.slot=slot; }
+    save(); closeSheet(); renderScenes(); renderRules(); };
+}
+document.getElementById('scSel').onchange=e=>{ const sc=state.scenes.find(s=>s.id===e.target.value); state.session.sceneId=sc?sc.id:null; if(sc) applySceneData(sc); save(); sel=null; renderAll(); renderInspector(); };
+document.getElementById('scNew').onclick=()=>openSceneSheet(null);
+document.getElementById('scRen').onclick=()=>{ const sc=curScene(); if(sc) openSceneSheet(sc); };
+document.getElementById('scUpd').onclick=()=>{ const sc=curScene(); if(!sc) return; Object.assign(sc,normScene(Object.assign(snapshotRig(),{id:sc.id,name:sc.name,slot:sc.slot}),state.devices)); save(); renderScenes(); toastInfo('“'+sc.name+'” updated.'); };
+document.getElementById('scDel').onclick=()=>{ const sc=curScene(); if(!sc) return; ask('Delete scene “'+sc.name+'”?','The current rig stays as it is.','Delete',()=>{ state.scenes=state.scenes.filter(s=>s!==sc); state.session.sceneId=null; save(); renderScenes(); renderRules(); }); };
+document.getElementById('scExp').onclick=()=>{ const sc=curScene(); exportPresets([{name:sc?sc.name:'RIG '+({jamming:'JAM',recording:'REC',hybrid:'HYBRID'}[state.session.objective]),topo}]); };
+function pruneDevice(id){
+  const S=state.session;
+  Object.keys(S.patchedCables).forEach(k=>{ if(k.split(/[.>]/).includes(id)) delete S.patchedCables[k]; });
+  if(S.tnSrc===id) S.tnSrc=''; if(S.clockMaster===id) S.clockMaster='auto'; if(Array.isArray(S.seqIds)) S.seqIds=S.seqIds.filter(x=>x!==id);
+  state.scenes.forEach(sc=>{ sc.activeIds=sc.activeIds.filter(x=>x!==id); if(sc.seqIds) sc.seqIds=sc.seqIds.filter(x=>x!==id); delete sc.channels[id]; if(sc.clockMaster===id) sc.clockMaster='auto'; });
+  if(ccDev===id) ccDev='all';
+}
 
 /* ================= SHEET / TOAST ================= */
 let lastFocus=null;
@@ -1149,7 +1345,7 @@ const toastInfo=m=>toast(m,'i'), toastWarn=m=>toast(m,'w');
 /* ================= WIRING ================= */
 function renderAll(){
   clearAnim();
-  renderPatchbay(); renderSession(); renderWarnings(); renderRules(); renderSettings(); renderChecklist();
+  renderPatchbay(); renderScenes(); renderSession(); renderWarnings(); renderRules(); renderSettings(); renderChecklist(); renderTemplate();
   if(sel) renderInspector();
   const t=curTab(); if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear();
 }
@@ -1170,7 +1366,7 @@ document.getElementById('mSel').onchange=e=>{ state.session.clockMaster=e.target
 document.getElementById('seqPills').onclick=e=>{ const b=e.target.closest('[data-seq]'); if(!b) return; const ids=Array.isArray(state.session.seqIds)?state.session.seqIds.slice():autoSeqs(); const i=ids.indexOf(b.dataset.seq); if(i>=0) ids.splice(i,1); else ids.push(b.dataset.seq); state.session.seqIds=ids; save(); renderAll(); };
 document.getElementById('seqAuto').onclick=()=>{ state.session.seqIds=null; save(); renderAll(); };
 document.getElementById('animSeg').onclick=e=>{ const b=e.target.closest('[data-anim]'); if(!b) return; state.session.anim=b.dataset.anim; save(); clearAnim(); renderSession(); };
-const bump=d=>{ state.session.bpm=clamp(state.session.bpm+d,30,400); document.getElementById('bpmOut').textContent=state.session.bpm; save(); };
+const bump=d=>{ state.session.bpm=clamp(state.session.bpm+d,30,400); document.getElementById('bpmOut').textContent=state.session.bpm; save(); renderScenes(); };
 let holdT;
 ['bpmDn','bpmUp'].forEach(id=>{ const el=document.getElementById(id), d=id==='bpmUp'?1:-1;
   el.addEventListener('pointerdown',()=>{ bump(d); let n=0; holdT=setInterval(()=>bump(d*(++n>10?5:1)),140); });
@@ -1196,6 +1392,7 @@ RM.addEventListener&&RM.addEventListener('change',()=>{ if(!state.session.anim) 
 
 state=loadState(); save();
 renderAll(); showTab(curTab());
+if('serviceWorker' in navigator&&/^https:$|^http:$/.test(location.protocol)&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
