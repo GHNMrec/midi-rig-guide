@@ -39,6 +39,7 @@ header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.01em;flex:1}
 .awake:focus-visible{outline:2px solid var(--din);outline-offset:2px}
 .mode-chip{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:999px;border:1px solid var(--bd2);color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
 main{padding:12px 12px calc(96px + var(--sab))}
+[hidden]{display:none!important}
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{font-size:13px;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
@@ -128,6 +129,37 @@ svg.focus .dim{opacity:.13}
 .prog{height:6px;background:var(--s3);border-radius:9px;overflow:hidden;margin:4px 0 6px}
 .prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .bpm{display:flex;align-items:center;gap:6px}
+/* session summary */
+.sum{margin-top:12px;border-top:1px solid var(--bd)}
+.sl{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;width:100%;min-height:var(--tap);padding:11px 2px;border:0;border-bottom:1px solid var(--bd);background:transparent;text-align:left;color:var(--tx);font:inherit}
+.sl:active{background:var(--s2)}
+.sl:focus-visible{outline:2px solid var(--din);outline-offset:-2px;border-radius:8px}
+.sl .k{font:600 11px/20px var(--mono);color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.sl .v{font-size:15px;font-weight:600;line-height:20px;min-width:0}
+.sl .v small{display:block;font-size:13px;font-weight:500;color:var(--mu);line-height:1.4;margin-top:2px}
+.sl.bad .v{color:#FCA5A5}
+.pl{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:14px;line-height:1.5}
+.pl+.pl{margin-top:3px}
+.pl .pc{font:600 12px var(--mono);color:var(--din)}
+.pl .pc.err{color:#FCA5A5}
+.pl .src{font-weight:500;color:var(--mu)}
+.tp{justify-content:space-between;margin-top:12px}
+details.sec>summary::after{margin-left:0}
+details.sec>summary .sv{margin-left:auto;margin-right:8px;font:500 12px var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+.gp+.gp{margin-top:10px}
+.gp h4{font:600 11px/1 var(--mono);color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:4px 2px 8px}
+.pr h4{font-size:14px;font-weight:600;margin:0 2px 8px;display:flex;gap:8px;align-items:baseline}
+.rad{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:6px;background:var(--s2);cursor:pointer}
+.rad input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--din)}
+.rad b{display:block;font-size:14px;font-weight:600}
+.rad small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}
+.rad:has(input:checked){border-color:var(--din);background:#0C1A1E}
+.rad:has(input:focus-visible){outline:2px solid var(--din);outline-offset:2px}
+.pr{padding:12px 0 4px;border-top:1px solid var(--bd);margin-top:12px}
+.pr .row{gap:6px}
+.pr h4 .pc{font:600 12px var(--mono);color:var(--din)}
+.pill[disabled]{opacity:.75;cursor:default}
+.badge.ed{color:#FDE68A;border-color:#78350F}
 .bpm output{font:700 22px/1 var(--mono);min-width:64px;text-align:center}
 .result{font-size:13px;color:var(--mu);margin-top:8px;min-height:1.4em}
 /* channels */
@@ -193,28 +225,13 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
 <main>
 <!-- PATCH -->
 <section class="tab on" id="t-patch" role="tabpanel" aria-labelledby="tb-patch">
-  <div class="card" id="sceneCard">
-    <h2>Scenes</h2>
-    <div class="row"><select class="inp grow" id="scSel" aria-label="Scene"></select><button class="btn" id="scNew">Save as…</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn sm" id="scUpd">Update</button><button class="btn sm" id="scRen">Edit</button><button class="btn sm warn" id="scDel">Delete</button><span class="grow"></span><button class="btn sm pri" id="scExp">H4 preset ⇩</button></div>
-    <p class="small muted" id="scHint" style="margin:8px 2px 0"></p>
-  </div>
-  <div class="card">
+  <div class="card ses" id="sesCard">
     <h2>Session</h2>
-    <div class="seg" role="group" aria-label="Session objective" id="objSeg">
-      <button data-obj="jamming">Jam</button><button data-obj="recording">Record</button><button data-obj="hybrid">Hybrid</button>
-    </div>
-    <p class="small muted" id="objDesc" style="margin:10px 2px 12px"></p>
-    <label class="fld"><span>Clock master</span><select class="inp" id="mSel" aria-describedby="mHint"></select></label>
-    <p class="small muted" id="mHint" style="margin:-4px 2px 12px"></p>
-    <div class="row" style="margin-bottom:6px"><span class="grow small" style="color:var(--mu);font-weight:600">Sequencers merged into the router</span><button class="btn sm" id="seqAuto" aria-pressed="false">Auto</button></div>
-    <div class="pills" role="group" aria-label="Sequencers" id="seqPills" style="flex-wrap:wrap"></div>
-    <p class="small muted" style="margin:6px 2px 0">A sequencer's DIN OUT gets its own router input with clock blocked. Add or edit machines under Gear.</p>
-  </div>
-
-  <div class="card">
-    <h2>Signal Monitor</h2>
-    <div class="row" style="justify-content:space-between">
+    <div class="row"><select class="inp grow" id="scSel" aria-label="Scene"></select><span class="badge" id="scState"></span></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm pri" id="scUpd" hidden>Update scene</button><button class="btn sm" id="scNew">Save as…</button><button class="btn sm" id="scRen" hidden>Edit</button><span class="grow"></span><button class="btn sm" id="scExp">H4 preset ⇩</button></div>
+    <p class="small muted" id="scHint" style="margin:8px 2px 0"></p>
+    <div class="sum" id="sesSum"></div>
+    <div class="row tp">
       <div class="bpm">
         <button class="btn icon" id="bpmDn" aria-label="Decrease BPM">−</button>
         <output id="bpmOut" aria-live="off">128</output>
@@ -222,7 +239,27 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
       </div>
       <button class="btn pri" id="playBtn" aria-pressed="false" style="min-width:110px">▶ Start</button>
     </div>
-    <div class="row" style="margin-top:10px">
+    <p class="small muted" id="tpHint" style="margin:8px 2px 0"></p>
+  </div>
+  <details class="acc sec" id="secMode"><summary>Mode<span class="sv" id="svMode"></span></summary><div class="acc-b">
+    <div class="seg" role="group" aria-label="Session mode" id="objSeg">
+      <button data-obj="jamming">Jam</button><button data-obj="recording">Record</button><button data-obj="hybrid">Hybrid</button>
+    </div>
+    <p class="small" id="objDesc" style="margin:10px 2px 4px"></p>
+    <p class="small muted" id="objNow" style="margin:0 2px"></p>
+  </div></details>
+  <details class="acc sec" id="secGear"><summary>Gear in this session<span class="sv" id="svGear"></span></summary><div class="acc-b" id="gearPick"></div></details>
+  <details class="acc sec" id="secClock"><summary>Clock<span class="sv" id="svClock"></span></summary><div class="acc-b"><div role="radiogroup" aria-label="Clock master" id="clkList"></div></div></details>
+  <details class="acc sec" id="secPlays"><summary>Who plays whom<span class="sv" id="svPlays"></span></summary><div class="acc-b">
+    <div class="row" style="margin-bottom:6px"><span class="grow small" style="color:var(--mu);font-weight:600">Players: gear that sends notes</span><button class="btn sm" id="seqAuto">Reset to suggested</button></div>
+    <div class="pills" role="group" aria-label="Players" id="seqPills" style="flex-wrap:wrap"></div>
+    <div id="playsBox"></div>
+  </div></details>
+
+  <div class="card">
+    <h2>Signal Monitor</h2>
+    <p class="small muted" style="margin:0 2px 10px">Send a test note and watch where it lands. Start (in Session) runs the clock animation.</p>
+    <div class="row">
       <select class="inp" id="tnSrc" aria-label="Test note source" style="flex:1.3"></select>
       <select class="inp" id="tnCh" aria-label="Test note channel" style="flex:1"></select>
       <button class="btn" id="tnBtn">Send note</button>
@@ -326,11 +363,6 @@ const KEY = 'midi_rig_guide_v2', REV = 5;
 const ROLES = ['clock','router','splitter','interface','groovebox','drum','synth'];
 const LEGACY_ROLE = {clock_master:'clock',drum_machine:'drum',midi_router:'router',midi_splitter:'splitter',audio_interface:'interface'};
 const LEGACY_OBJ = {dawless_jam:'jamming',ableton_rec:'recording',hybrid_live:'hybrid'};
-const OBJ_DESC = {
-  jamming:'Dawless. Nome II is the clock master (internal tempo). The Syntakt sequences the other synths over DIN through the H4MIDI.',
-  recording:'Ableton is the timing reference: it drives the Nome II over USB-C, and the Nome II forwards Ableton’s MIDI clips out of both DIN ports. The Syntakt plays its own patterns, synced.',
-  hybrid:'Ableton drives the Nome II over USB-C and records. The Syntakt still sequences the synths live; DAW clips can be merged on top through the Nome II.'
-};
 const syCC = s => (CCS[s]||[]).map(r=>({cc:r.cc,param:r.param,notes:r.notes,sec:r.sec}));
 function DEFAULTS(){ return [
   {id:'nome_ii',name:"Sim'n'Tonic Nome II",short:'Nome II',role:'clock',dinIn:0,dinOut:2,dinThru:0,usb:true,channelMode:'none',channels:[],
@@ -378,7 +410,9 @@ function normDev(d){
   d.ccs=(Array.isArray(d.ccs)?d.ccs:[]).filter(c=>c&&Number.isInteger(+c.cc)).map(c=>({cc:+c.cc,param:String(c.param||''),notes:String(c.notes||''),sec:c.sec?String(c.sec):undefined}));
   return d;
 }
-function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null},devices:devs,scenes:[]}; }
+function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null,plays:{}},devices:devs,scenes:[]}; }
+// plays: {receiverId: [playerId…]} — which note sources a receiver hears. A missing key means every player.
+function normPlays(pl,ids){ const out={}; if(pl&&typeof pl==='object') Object.entries(pl).forEach(([id,arr])=>{ if(ids.has(id)&&Array.isArray(arr)) out[id]=[...new Set(arr.filter(x=>x==='daw'||ids.has(x)))]; }); return out; }
 function normScene(sc,devices){
   if(!sc||typeof sc!=='object') return null;
   const ids=new Set(devices.map(d=>d.id)), chans={};
@@ -392,7 +426,8 @@ function normScene(sc,devices){
     seqIds:Array.isArray(sc.seqIds)?sc.seqIds.filter(id=>ids.has(id)):null,
     activeIds:(Array.isArray(sc.activeIds)?sc.activeIds:[]).filter(id=>ids.has(id)),
     bpm:clamp(+sc.bpm||128,30,400),
-    channels:chans
+    channels:chans,
+    plays:normPlays(sc.plays,ids)
   };
 }
 function loadState(obj){
@@ -416,6 +451,7 @@ function loadState(obj){
     s.rev=REV; s.version=2;
   }
   s.session.activeIds=(s.session.activeIds||[]).filter(id=>s.devices.some(d=>d.id===id));
+  s.session.plays=normPlays(s.session.plays,new Set(s.devices.map(d=>d.id)));
   if(typeof s.session.patchedCables!=='object'||!s.session.patchedCables) s.session.patchedCables={};
   s.session.bpm=clamp(+s.session.bpm||128,30,400);
   s.scenes=(Array.isArray(s.scenes)?s.scenes:[]).map(sc=>normScene(sc,s.devices)).filter(Boolean);
@@ -499,11 +535,18 @@ function computeTopology(){
       if(!p){ warn.push({t:'e',m:esc(router.short)+' has no free DIN input for '+esc(s.short)+(s.usb?' and no USB host port left':'')+'.'}); return; }
       E(s.id,'out',router.id,p,'din',{pass:{clk:false,chans:ALL()},ret:true,gi:gi++,label:s.short+' sequencer data (clock blocked at '+p.toUpperCase().replace('IN','IN ')+')'}); inputs.push({port:p,owner:s.id,clk:false}); });
   }
+  // Players: the note source each router input carries. The master's input also carries the clock, so it can't be
+  // withheld from a receiver (H4 channel filters are per output, not per input): it is 'fixed'.
+  inputs.forEach(i=>{ if(i.owner==='daw'){ i.player='daw'; i.fixed=i.clk; } else if(M&&i.owner===M.id){ i.fixed=true; i.player=mPass.chans.size?(clock?'daw':M.id):null; } else i.player=i.owner; });
+  const PL=S.plays&&typeof S.plays==='object'?S.plays:{};
+  const explicit=d=>Array.isArray(PL[d.id]);
+  const hears=(d,p)=>!explicit(d)||PL[d.id].includes(p);
+  const wantsPlayers=d=>explicit(d)&&PL[d.id].some(p=>inputs.some(i=>i.player===p&&!i.fixed&&i.owner!==d.id));
   const noteIn=inputs.filter(i=>i.owner!==(M&&M.id)||mPass.chans.size);
   // receivers: anything with a DIN IN. The master is only a receiver if some OTHER source can send it notes.
   const receivers=act.filter(d=>d.dinIn>0&&!INFRA.includes(d.role)&&d.role!=='clock'&&(d!==M||(router&&inputs.some(i=>i.owner!==d.id))));
   let direct=null;
-  const directCand=seqs.find(s=>s!==M&&receivers.includes(s))||receivers.find(d=>d.role==='groovebox')||null;
+  const directCand=seqs.find(s=>s!==M&&receivers.includes(s)&&!wantsPlayers(s))||receivers.find(d=>d.role==='groovebox'&&!wantsPlayers(d))||null;
   if(directCand&&clock&&clockOuts.length&&router){ E(clock.id,clockOuts.shift(),directCand.id,'in','din',{pass:{clk:true,chans:new Set(dawNotes)},label:'Direct clock'+(dawNotes.size?' + DAW clips (all channels, unfiltered)':'')}); direct=directCand; }
   const pri=d=>collDev.has(d.id)?0:(seqs.includes(d)?1:(d.role==='drum'?2:(d.channelMode==='multi'?3:4)));
   const others=receivers.filter(d=>d!==direct).map((d,i)=>({d,i})).sort((a,b)=>pri(a.d)-pri(b.d)||a.i-b.i).map(x=>x.d);
@@ -524,7 +567,7 @@ function computeTopology(){
     else { dedicated=others.slice(0,routerOuts.length); overflow=others.slice(routerOuts.length); }
   } else if(splitter&&srcPorts.length){ toSplit=others.slice(0,splitter.dinThru); overflow=others.slice(splitter.dinThru); }
   else overflow=others.slice();
-  const mkRoutes=(chs,ds)=>inputs.filter(i=>!ds.some(d=>d.id===i.owner)).map(i=>({from:i.port,clk:i.clk&&!ds.includes(M),chans:new Set(chs)}));
+  const mkRoutes=(chs,ds)=>inputs.filter(i=>!ds.some(d=>d.id===i.owner)).filter(i=>i.fixed||!i.player||ds.some(d=>hears(d,i.player))).map(i=>({from:i.port,clk:i.clk&&!ds.includes(M),chans:new Set(chs)}));
   dedicated.forEach(d=>E(router.id,routerOuts.shift(),d.id,'in','din',{routes:mkRoutes(chansOf(d),[d])}));
   if(toSplit.length){
     N(splitter.id,'splitter',splitter);
@@ -532,6 +575,7 @@ function computeTopology(){
     if(router) E(router.id,routerOuts.shift(),splitter.id,'in','din',{routes:mkRoutes(u,toSplit)});
     else E(srcNode,srcPorts.shift(),splitter.id,'in','din',{pass:mPass});
     toSplit.forEach((d,i)=>E(splitter.id,'thru'+(i+1),d.id,'in','din',{mirror:true}));
+    if(toSplit.some(explicit)){ const key=d=>inputs.filter(i=>i.player&&!i.fixed&&i.owner!==d.id&&hears(d,i.player)).map(i=>i.player).sort().join(); if(new Set(toSplit.map(key)).size>1) warn.push({t:'i',m:esc(toSplit.map(d=>d.short).join(' and '))+' share one '+esc(splitter.short)+' output, so each hears every player chosen for any of them (on its own channels).'}); }
   }
   const hosts=[...dedicated,...toSplit].concat(direct?[direct]:[]).filter(d=>d.dinThru>0);
   if(!router&&M&&M.dinThru>0&&!clock) {} // master THRU only echoes its IN, which is empty: not a clock source
@@ -559,6 +603,18 @@ function computeTopology(){
     effCache.set(e.key,r); return r;
   }
   edges.forEach(e=>{ e.eff=eff(e); e.coll=!!(collDev.has(e.to.node)&&!e.ret); });
+  // who hears whom (for the session summary), read back from the routing that was actually built
+  const players=[]; inputs.forEach(i=>{ if(i.player&&!players.some(x=>x.id===i.player)) players.push({id:i.player,label:i.player==='daw'?'Ableton':dev(i.player).short,fixed:!!i.fixed}); });
+  if(!router&&M&&mPass.chans.size&&!players.length) players.push({id:clock||MDaw?'daw':M.id,label:clock||MDaw?'Ableton':M.short,fixed:true});
+  const heard=new Map();
+  receivers.forEach(d=>{ let e=feed.get(d.id)||edges.find(x=>x.to.node===d.id&&x.routes), g=0; while(e&&e.mirror&&g++<10) e=feed.get(e.from.node)||edges.find(x=>x.to.node===e.from.node&&x.routes);
+    const set=new Set(), mine=chansOf(d);
+    if(e&&e.routes) e.routes.forEach(r=>{ const i=inputs.find(x=>x.port===r.from); if(i&&i.player&&i.owner!==d.id&&inter(r.chans,mine).size) set.add(i.player); });
+    else if(e&&e.pass&&inter(e.pass.chans,mine).size){ const f=e.from.node; set.add(clock&&f===clock.id||(iface&&f===iface.id)?'daw':f); }
+    heard.set(d.id,set);
+    if(explicit(d)){ const extra=[...set].filter(p=>!PL[d.id].includes(p)&&!inputs.some(i=>i.player===p&&i.fixed)); if(extra.length) warn.push({t:'i',m:'<b>'+esc(d.short)+'</b> also hears '+esc(extra.map(p=>p==='daw'?'Ableton':dev(p).short).join(', '))+' on its channels: it shares a cable (THRU chain or splitter) with gear that hears them.'}); }
+    if(explicit(d)){ const miss=PL[d.id].filter(p=>p!==d.id&&!set.has(p)); if(miss.length) warn.push({t:'i',m:'<b>'+esc(d.short)+'</b> is set to hear '+esc(miss.map(p=>p==='daw'?'Ableton':(dev(p)?dev(p).short:p)).join(', '))+', but that player isn’t reaching it (not active, not set as a player, no free router input, or not on its channels).'}); }
+  });
   // warnings
   coll.forEach((arr,c)=>{
     const names=[...new Set(arr.map(x=>x.d.short))].join(' + ');
@@ -576,7 +632,7 @@ function computeTopology(){
   const blocked=inputs.filter(i=>!i.clk&&i.owner!=='daw');
   if(blocked.length) warn.push({t:'i',m:'HxMIDI Tools: filter Clock, Start, Stop and SPP on '+blocked.map(i=>'<b>'+i.port.toUpperCase().replace('IN','IN ')+'</b> ('+esc(dev(i.owner).short)+')').join(', ')+'. Clock and Start/Stop are System Real-Time messages with no channel, so channel filters never block them. (HxMIDI Tools won’t set a Continue filter; keep Transport Send off on clock slaves.)'});
   if(!warn.some(w=>w.t==='e')) warn.unshift({t:'ok',m:'Routing resolves: '+(M?esc(M.short):'Ableton')+' is master, '+receivers.length+' receivers reached, no channel collisions.'});
-  return {mode,daw,clock,M,MDaw,router,splitter,iface,seqs,inputs,direct,nodes,edges,warn,shortage,receivers,coll,collDev,dedicated,toSplit};
+  return {mode,daw,clock,M,MDaw,router,splitter,iface,seqs,inputs,direct,nodes,edges,warn,shortage,receivers,coll,collDev,dedicated,toSplit,players,heard};
 }
 
 /* ================= LAYOUT + SVG ================= */
@@ -859,19 +915,63 @@ function renderChecklist(){
   document.querySelectorAll('#cabList [data-pk]').forEach(b=>b.onclick=()=>{ togglePatched(b.dataset.pk); if(sel&&sel.key===b.dataset.pk) renderInspector(); });
   document.querySelectorAll('#cabList [data-goedge]').forEach(b=>b.onclick=()=>{ select({type:'edge',key:b.dataset.goedge}); document.getElementById('bay').scrollIntoView({behavior:animMode()==='full'?'smooth':'auto',block:'start'}); });
 }
+const MODE_NAME={jamming:'Jam',recording:'Record',hybrid:'Hybrid'};
+const MODE_DEF={jamming:'No computer. Hardware clock and hardware sequencers.',recording:'Ableton leads the tempo and records.',hybrid:'Ableton records and adds clips; the hardware still sequences live.'};
+const pname=p=>p==='daw'?'Ableton':(dev(p)?dev(p).short:p);
+function clockLine(t){ if(t.MDaw) return 'Ableton (over USB)'; if(!t.M) return 'None'; return (t.clock&&t.daw&&t.clock.usb?'Ableton → ':'')+t.M.short; }
+function clockWhy(d){ return d.role==='clock'?'Dedicated clock: the steadiest timing.':'Its own tempo, sent from its DIN OUT.'; }
+const SEC_KEY='midi_rig_guide_secs';
 function renderSession(){
-  const o=state.session.objective;
+  const t=topo, S=state.session, o=S.objective, act=activeDevs(), rm=resolveMaster();
+  // mode
   document.querySelectorAll('#objSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.obj===o));
-  document.getElementById('objDesc').textContent=OBJ_DESC[o];
-  const act=activeDevs(), rm=resolveMaster(), ms=document.getElementById('mSel');
-  const autoName=rm.auto?(rm.MDaw?'Ableton':(rm.M?rm.M.short:'none')):null;
-  const auto0=(()=>{ const sv=state.session.clockMaster; state.session.clockMaster='auto'; const r=resolveMaster(); state.session.clockMaster=sv; return r.MDaw?'Ableton':(r.M?r.M.short:'none'); })();
-  ms.innerHTML='<option value="auto">Auto ('+esc(auto0)+')</option>'+act.filter(canMaster).map(d=>'<option value="'+esc(d.id)+'">'+esc(d.short)+' \u2014 '+esc(d.role)+'</option>').join('')+(state.session.objective!=='jamming'?'<option value="daw">Ableton (DAW clock out)</option>':'');
-  ms.value=rm.auto?'auto':(rm.MDaw?'daw':rm.M.id);
-  document.getElementById('mHint').textContent=rm.MDaw?'Ableton generates clock and sends it over USB. Convenient, but USB clock jitters more than a dedicated hardware clock.':(rm.M&&rm.M.role==='clock'?rm.M.short+' generates clock'+(topo.daw?', locked to Ableton over USB.':' from its own tempo.'):(rm.M?rm.M.short+' generates clock from its own sequencer. Its DIN OUT carries clock + Start/Stop'+(topo.seqs.includes(rm.M)?' + its notes':'')+'.':'No master available.'));
-  const sq=topo.seqs.map(d=>d.id);
+  document.getElementById('objDesc').textContent=MODE_DEF[o];
+  document.getElementById('objNow').textContent='With this gear: clock from '+clockLine(t)+'; '+(t.players.length?'notes from '+t.players.map(p=>p.label).join(', ')+'.':'no player sends notes, so synths only get clock.');
+  // summary
+  const errs=t.warn.filter(w=>w.t==='e').length;
+  const plays=act.filter(d=>d.channelMode!=='none'&&!INFRA.includes(d.role)).map(d=>{
+    const own=t.seqs.includes(d)||t.M===d, h=[...(t.heard.get(d.id)||[])].map(pname);
+    const src=own?'own patterns'+(h.length?' + '+h.join(', '):''):(h.length?'← '+h.join(', '):(t.receivers.includes(d)?'clock only':'not reached'));
+    return '<div class="pl"><b>'+esc(d.short)+'</b><span class="pc'+(t.collDev.has(d.id)?' err':'')+'">ch '+esc(fmtCh(chansOf(d)))+'</span><span class="src">'+esc(src)+'</span></div>';
+  }).join('');
+  const off=state.devices.filter(d=>!isActive(d));
+  const row=(go,k,v,cls)=>'<button class="sl'+(cls?' '+cls:'')+'" data-go="'+go+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></button>';
+  document.getElementById('sesSum').innerHTML=
+    row('secMode','Mode',esc(MODE_NAME[o])+'<small>'+esc(MODE_DEF[o])+'</small>')+
+    row('secClock','Clock',esc(clockLine(t))+' → all gear<small>'+esc(t.MDaw?'USB clock: convenient, more jitter than hardware.':(t.M?clockWhy(t.M):'Pick a clock master.'))+'</small>')+
+    row('secPlays','Plays',plays||'<small>No gear with a MIDI channel is active.</small>')+
+    row('secGear','Gear',act.length+' of '+state.devices.length+' in play'+(off.length?'<small>Off: '+esc(off.map(d=>d.short).join(', '))+'</small>':''))+
+    (errs?row('warnBox','Fix',errs+' problem'+(errs>1?'s':'')+' to fix<small>Tap to see the rig warnings.</small>','bad'):'');
+  document.getElementById('tpHint').textContent=(t.MDaw?'Set '+S.bpm+' BPM in Ableton.':(t.M?'Set '+S.bpm+' BPM on the '+t.M.short+'.':''))+' Start runs the signal monitor; it doesn’t start your gear.';
+  // section headers (current value, readable while collapsed)
+  document.getElementById('svMode').textContent=MODE_NAME[o];
+  document.getElementById('svGear').textContent=act.length+'/'+state.devices.length;
+  document.getElementById('svClock').textContent=clockLine(t);
+  document.getElementById('svPlays').textContent=t.players.map(p=>p.label).join(', ')||'none';
+  // gear in this session
+  const grp=(title,list)=>list.length?'<div class="gp"><h4>'+title+'</h4><div class="pills" style="flex-wrap:wrap">'+list.map(d=>'<button class="pill" data-gact="'+esc(d.id)+'" aria-pressed="'+isActive(d)+'">'+esc(d.short)+'</button>').join('')+'</div></div>':'';
+  document.getElementById('gearPick').innerHTML=grp('Clock &amp; routing',state.devices.filter(d=>d.role==='clock'||INFRA.includes(d.role)))+grp('Instruments',state.devices.filter(d=>d.role!=='clock'&&!INFRA.includes(d.role)))+'<p class="small muted" style="margin:10px 2px 0">Same switches as the Gear tab. Add or edit machines there.</p>';
+  // clock
+  const auto0=(()=>{ const sv=S.clockMaster; S.clockMaster='auto'; const r=resolveMaster(); S.clockMaster=sv; return r.MDaw?'Ableton':(r.M?r.M.short:'none'); })();
+  const cur=rm.auto?'auto':(rm.MDaw?'daw':rm.M.id);
+  const opt=(v,name,why)=>'<label class="rad"><input type="radio" name="clk" value="'+esc(v)+'"'+(cur===v?' checked':'')+'><span><b>'+name+'</b><small>'+why+'</small></span></label>';
+  document.getElementById('clkList').innerHTML=opt('auto','Auto','Suggested for this gear: '+esc(auto0)+'.')+
+    act.filter(canMaster).map(d=>opt(d.id,esc(d.short),esc(clockWhy(d)))).join('')+
+    (o!=='jamming'?opt('daw','Ableton','Clock over USB: convenient, more jitter than hardware.'):'');
+  // players + who plays whom
+  const sq=t.seqs.map(d=>d.id);
   document.getElementById('seqPills').innerHTML=act.filter(canSeq).map(d=>'<button class="pill" data-seq="'+esc(d.id)+'" aria-pressed="'+sq.includes(d.id)+'">'+esc(d.short)+'</button>').join('')||'<span class="small muted">No active device with a DIN OUT.</span>';
-  document.getElementById('seqAuto').setAttribute('aria-pressed',!Array.isArray(state.session.seqIds));
+  document.getElementById('seqAuto').disabled=!Array.isArray(S.seqIds);
+  const P=S.plays||{};
+  document.getElementById('playsBox').innerHTML=!t.players.length?'<p class="small muted" style="margin:10px 2px 0">No players yet. Turn one on above; until then the synths only get clock.</p>':
+    '<p class="small muted" style="margin:12px 2px 0">Choose which players each machine hears. Everyone hears all players unless you narrow it.</p>'+
+    t.receivers.filter(r=>t.players.some(p=>p.id!==r.id)).map(r=>{
+      const ex=Array.isArray(P[r.id]);
+      const chips='<button class="pill" data-pr="'+esc(r.id)+'" data-pp="*" aria-pressed="'+!ex+'">All</button>'+t.players.filter(p=>p.id!==r.id).map(p=>p.fixed?
+        '<button class="pill" disabled aria-pressed="true" title="Rides the clock cable, so it can’t be left out">'+esc(p.label)+' · clock</button>':
+        '<button class="pill" data-pr="'+esc(r.id)+'" data-pp="'+esc(p.id)+'" aria-pressed="'+(!ex||P[r.id].includes(p.id))+'">'+esc(p.label)+'</button>').join('');
+      return '<div class="pr"><h4>'+esc(r.short)+' <span class="pc">ch '+esc(fmtCh(chansOf(r)))+'</span></h4><div class="row">'+chips+'</div></div>';
+    }).join('');
   document.getElementById('modeChip').textContent={jamming:'JAM',recording:'REC',hybrid:'HYBRID'}[o];
   document.getElementById('bpmOut').textContent=state.session.bpm;
   document.querySelectorAll('#animSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.anim===animMode()));
@@ -1293,26 +1393,27 @@ const curScene=()=>state.scenes.find(s=>s.id===state.session.sceneId)||null;
 function snapshotRig(){
   const S=state.session, ch={};
   state.devices.forEach(d=>{ if(d.channels.length) ch[d.id]=d.channels.map(s=>s.ch); });
-  return {objective:S.objective,clockMaster:S.clockMaster,seqIds:Array.isArray(S.seqIds)?S.seqIds.slice():null,activeIds:S.activeIds.slice(),bpm:S.bpm,channels:ch};
+  return {objective:S.objective,clockMaster:S.clockMaster,seqIds:Array.isArray(S.seqIds)?S.seqIds.slice():null,activeIds:S.activeIds.slice(),bpm:S.bpm,channels:ch,plays:JSON.parse(JSON.stringify(S.plays||{}))};
 }
 function applySceneData(sc){
   const S=state.session;
   S.objective=sc.objective; S.clockMaster=sc.clockMaster; S.seqIds=Array.isArray(sc.seqIds)?sc.seqIds.slice():null;
-  S.activeIds=sc.activeIds.filter(id=>dev(id)); S.bpm=sc.bpm;
+  S.activeIds=sc.activeIds.filter(id=>dev(id)); S.bpm=sc.bpm; S.plays=JSON.parse(JSON.stringify(sc.plays||{}));
   Object.entries(sc.channels||{}).forEach(([id,arr])=>{ const d=dev(id); if(d) arr.forEach((c,i)=>{ if(d.channels[i]) d.channels[i].ch=c; }); });
 }
-const sceneKey=sc=>JSON.stringify([sc.objective,sc.clockMaster,sc.seqIds,[...sc.activeIds].sort(),sc.bpm,Object.keys(sc.channels).sort().map(k=>[k,sc.channels[k]])]);
+const sceneKey=sc=>JSON.stringify([sc.objective,sc.clockMaster,sc.seqIds,[...sc.activeIds].sort(),sc.bpm,Object.keys(sc.channels).sort().map(k=>[k,sc.channels[k]]),Object.keys(sc.plays||{}).sort().map(k=>[k,[...sc.plays[k]].sort()])]);
 const sceneDirty=sc=>sceneKey(snapshotRig())!==sceneKey(sc);
 function topoForScene(sc){ const snap=snapshotRig(); applySceneData(sc); const t=computeTopology(); applySceneData(snap); return t; }
 function renderScenes(){
-  const sc=curScene(), sel=document.getElementById('scSel');
-  sel.innerHTML=(sc?'':'<option value="">Current rig (not saved as a scene)</option>')+state.scenes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+(s.slot?'  · H4 slot '+s.slot:'')+(s===sc&&sceneDirty(s)?'  (edited)':'')+'</option>').join('');
+  const sc=curScene(), sel=document.getElementById('scSel'), dirty=!!(sc&&sceneDirty(sc));
+  sel.innerHTML=(sc?'':'<option value="">Unsaved rig</option>')+state.scenes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+(s.slot?'  · H4 slot '+s.slot:'')+'</option>').join('');
   sel.value=sc?sc.id:'';
-  ['scUpd','scRen','scDel'].forEach(id=>document.getElementById(id).disabled=!sc);
-  const dirty=sc&&sceneDirty(sc);
-  document.getElementById('scHint').innerHTML=!state.scenes.length?'Set up the rig below, then <b>Save as…</b> to keep it as a scene. Each scene exports as an HxMIDI Tools preset.':
-    (dirty?'Edited since it was saved. <b>Update</b> keeps the changes in “'+esc(sc.name)+'”.':
-    (sc&&sc.slot?'Load this preset into H4 preset slot '+sc.slot+' in HxMIDI Tools. On stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools › Settings.':'Export, then in HxMIDI Tools pick a preset slot and tap Load.'));
+  const st=document.getElementById('scState');
+  st.className='badge'+(sc?(dirty?' ed':' ok'):''); st.textContent=sc?(dirty?'Edited':'Saved'):'Not saved';
+  document.getElementById('scUpd').hidden=!dirty;
+  document.getElementById('scRen').hidden=!sc;
+  document.getElementById('scHint').innerHTML=dirty?'Changed since “'+esc(sc.name)+'” was saved. <b>Update scene</b> keeps the changes; <b>Save as…</b> makes a new one.':
+    'A scene stores everything below: mode, gear, clock, who plays whom, channels and tempo.'+(sc&&sc.slot?' Load its H4 preset into slot '+sc.slot+'; on stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools.':'');
 }
 function openSceneSheet(sc){
   const isNew=!sc, body=document.createElement('div');
@@ -1321,7 +1422,8 @@ function openSceneSheet(sc){
     '<label class="fld"><span>H4 preset slot (reminder only)</span><select class="inp" id="scSlot"><option value="">None</option>'+[1,2,3,4].map(n=>'<option value="'+n+'"'+(sc&&sc.slot===n?' selected':'')+'>Slot '+n+'</option>').join('')+'</select></label>';
   const ok=document.createElement('button'); ok.className='btn pri'; ok.textContent=isNew?'Save scene':'Save';
   const cn=document.createElement('button'); cn.className='btn'; cn.textContent='Cancel'; cn.onclick=closeSheet;
-  openSheet(isNew?'Save rig as scene':'Edit scene',body,[cn,ok]);
+  const btns=[cn,ok]; if(!isNew){ const del=document.createElement('button'); del.className='btn warn'; del.textContent='Delete'; del.onclick=()=>{ closeSheet(); ask('Delete scene “'+sc.name+'”?','The current rig stays as it is.','Delete',()=>{ state.scenes=state.scenes.filter(s=>s!==sc); state.session.sceneId=null; save(); renderScenes(); renderRules(); }); }; btns.unshift(del); }
+  openSheet(isNew?'Save rig as scene':'Edit scene',body,btns);
   const nm=body.querySelector('#scName'), hint=()=>{ body.querySelector('#scNm').textContent='H4 preset name: '+hxpName(nm.value); }; hint(); nm.oninput=hint;
   ok.onclick=()=>{ const name=nm.value.trim(); if(!name){ nm.focus(); return; } const slot=+body.querySelector('#scSlot').value||null;
     if(isNew){ const s=normScene(Object.assign(snapshotRig(),{name,slot}),state.devices); state.scenes.push(s); state.session.sceneId=s.id; }
@@ -1331,14 +1433,15 @@ function openSceneSheet(sc){
 document.getElementById('scSel').onchange=e=>{ const sc=state.scenes.find(s=>s.id===e.target.value); state.session.sceneId=sc?sc.id:null; if(sc) applySceneData(sc); save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('scNew').onclick=()=>openSceneSheet(null);
 document.getElementById('scRen').onclick=()=>{ const sc=curScene(); if(sc) openSceneSheet(sc); };
-document.getElementById('scUpd').onclick=()=>{ const sc=curScene(); if(!sc) return; Object.assign(sc,normScene(Object.assign(snapshotRig(),{id:sc.id,name:sc.name,slot:sc.slot}),state.devices)); save(); renderScenes(); toastInfo('“'+sc.name+'” updated.'); };
-document.getElementById('scDel').onclick=()=>{ const sc=curScene(); if(!sc) return; ask('Delete scene “'+sc.name+'”?','The current rig stays as it is.','Delete',()=>{ state.scenes=state.scenes.filter(s=>s!==sc); state.session.sceneId=null; save(); renderScenes(); renderRules(); }); };
+document.getElementById('scUpd').onclick=()=>{ const sc=curScene(); if(!sc) return; Object.assign(sc,normScene(Object.assign(snapshotRig(),{id:sc.id,name:sc.name,slot:sc.slot}),state.devices)); save(); renderScenes(); renderSession(); toastInfo('“'+sc.name+'” updated.'); };
 document.getElementById('scExp').onclick=()=>{ const sc=curScene(); exportPresets([{name:sc?sc.name:'RIG '+({jamming:'JAM',recording:'REC',hybrid:'HYBRID'}[state.session.objective]),topo}]); };
 function pruneDevice(id){
   const S=state.session;
   Object.keys(S.patchedCables).forEach(k=>{ if(k.split(/[.>]/).includes(id)) delete S.patchedCables[k]; });
   if(S.tnSrc===id) S.tnSrc=''; if(S.clockMaster===id) S.clockMaster='auto'; if(Array.isArray(S.seqIds)) S.seqIds=S.seqIds.filter(x=>x!==id);
-  state.scenes.forEach(sc=>{ sc.activeIds=sc.activeIds.filter(x=>x!==id); if(sc.seqIds) sc.seqIds=sc.seqIds.filter(x=>x!==id); delete sc.channels[id]; if(sc.clockMaster===id) sc.clockMaster='auto'; });
+  const dropPlay=pl=>{ if(!pl) return; delete pl[id]; Object.keys(pl).forEach(k=>pl[k]=pl[k].filter(x=>x!==id)); };
+  dropPlay(S.plays);
+  state.scenes.forEach(sc=>{ dropPlay(sc.plays); sc.activeIds=sc.activeIds.filter(x=>x!==id); if(sc.seqIds) sc.seqIds=sc.seqIds.filter(x=>x!==id); delete sc.channels[id]; if(sc.clockMaster===id) sc.clockMaster='auto'; });
   if(ccDev===id) ccDev='all';
 }
 
@@ -1405,11 +1508,23 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) kick(); 
   if(want()) hold(true,true);
 })();
 document.getElementById('objSeg').onclick=e=>{ const b=e.target.closest('[data-obj]'); if(!b) return; state.session.objective=b.dataset.obj; state.session.seqIds=null; if(state.session.clockMaster==='daw'&&b.dataset.obj==='jamming') state.session.clockMaster='auto'; save(); sel=null; renderAll(); renderInspector(); };
-document.getElementById('mSel').onchange=e=>{ state.session.clockMaster=e.target.value; save(); sel=null; renderAll(); renderInspector(); };
+document.getElementById('clkList').onchange=e=>{ if(e.target.name!=='clk') return; state.session.clockMaster=e.target.value; save(); sel=null; renderAll(); renderInspector(); };
+document.getElementById('gearPick').onclick=e=>{ const b=e.target.closest('[data-gact]'); if(!b) return; const id=b.dataset.gact, a=state.session.activeIds; if(a.includes(id)) state.session.activeIds=a.filter(x=>x!==id); else a.push(id); save(); sel=null; renderAll(); renderInspector(); };
+document.getElementById('playsBox').onclick=e=>{ const b=e.target.closest('[data-pr]'); if(!b) return; const r=b.dataset.pr, p=b.dataset.pp, S=state.session; S.plays=S.plays||{};
+  const all=topo.players.filter(x=>!x.fixed&&x.id!==r).map(x=>x.id);
+  if(p==='*') delete S.plays[r];
+  else { const cur=Array.isArray(S.plays[r])?S.plays[r].slice():all.slice(); const i=cur.indexOf(p); if(i>=0) cur.splice(i,1); else cur.push(p);
+    if(all.every(x=>cur.includes(x))) delete S.plays[r]; else S.plays[r]=cur; }
+  save(); renderAll(); };
+document.getElementById('sesSum').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const el=document.getElementById(b.dataset.go); if(!el) return;
+  if(el.tagName==='DETAILS') el.open=true; else { const d=el.querySelector('details'); if(d) d.open=true; }
+  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); };
+(()=>{ let open=[]; try{ open=JSON.parse(localStorage.getItem(SEC_KEY))||[]; }catch(e){}
+  document.querySelectorAll('details.sec').forEach(d=>{ d.open=open.includes(d.id); d.addEventListener('toggle',()=>{ try{ localStorage.setItem(SEC_KEY,JSON.stringify([...document.querySelectorAll('details.sec')].filter(x=>x.open).map(x=>x.id))); }catch(e){} }); }); })();
 document.getElementById('seqPills').onclick=e=>{ const b=e.target.closest('[data-seq]'); if(!b) return; const ids=Array.isArray(state.session.seqIds)?state.session.seqIds.slice():autoSeqs(); const i=ids.indexOf(b.dataset.seq); if(i>=0) ids.splice(i,1); else ids.push(b.dataset.seq); state.session.seqIds=ids; save(); renderAll(); };
 document.getElementById('seqAuto').onclick=()=>{ state.session.seqIds=null; save(); renderAll(); };
 document.getElementById('animSeg').onclick=e=>{ const b=e.target.closest('[data-anim]'); if(!b) return; state.session.anim=b.dataset.anim; save(); clearAnim(); renderSession(); };
-const bump=d=>{ state.session.bpm=clamp(state.session.bpm+d,30,400); document.getElementById('bpmOut').textContent=state.session.bpm; save(); renderScenes(); };
+const bump=d=>{ state.session.bpm=clamp(state.session.bpm+d,30,400); document.getElementById('bpmOut').textContent=state.session.bpm; save(); renderScenes(); renderSession(); };
 let holdT;
 ['bpmDn','bpmUp'].forEach(id=>{ const el=document.getElementById(id), d=id==='bpmUp'?1:-1;
   el.addEventListener('pointerdown',()=>{ bump(d); let n=0; holdT=setInterval(()=>bump(d*(++n>10?5:1)),140); });

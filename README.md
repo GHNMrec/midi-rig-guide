@@ -6,8 +6,14 @@ A single-page phone app for a dawless MIDI rig built around a Nome II clock, a C
 - CC reference
 - gear editor
 
-## Scenes and H4 presets
-- **Scenes** (top of the Patch tab) save the whole rig setup: mode, clock master, sequencers, active gear, channels and BPM.
+## Session, scenes and H4 presets
+- **Session** (top of the Patch tab) is a one-glance summary of mode, clock, who plays whom with channels, and gear,
+  plus tempo and Start. Tap a line to edit it in the sections below: Mode, Gear in this session, Clock and Who plays
+  whom.
+- **Who plays whom:** pick the players (gear that sends notes), then narrow which players each machine hears. The H4
+  preset sets the matching router links. Gear sharing one Quadra Thru output hears every player chosen for any of
+  them, and the player riding the clock cable can't be left out; the app warns about both.
+- **Scenes** save the whole session: mode, clock, players, who plays whom, active gear, channels and BPM.
 - **H4 preset ⇩** exports the current rig or scene as an HxMIDI Tools preset (`.hxp`). On iPhone the share sheet opens:
   1. Save the file into the HxMIDI Tools folder. iPhone exports have no file extension, matching what HxMIDI Tools
      on iOS saves; it fails to load `.hxp` files with "ProductID not found". Use a preset saved by the iPhone app as
