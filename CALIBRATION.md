@@ -23,6 +23,11 @@ Keys, in this order:
 
 Loading writes only to the currently selected preset slot.
 
+**iPhone:** HxMIDI Tools for iOS saves presets with no file extension and only loads files named that way.
+A `.hxp` file with identical contents fails with "ProductID not found". iOS saves also write `Firmware "3.4"`
+where Windows writes `4.7`. Confirmed 2026-12-08: an extensionless export from the app, using an iPhone-saved
+preset as the template, loaded on the iPhone.
+
 ## Router
 `Router[row]` is a bitmask of the outputs that input `row` is sent to.
 
