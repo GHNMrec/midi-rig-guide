@@ -330,7 +330,7 @@ function DEFAULTS(){ return [
   {id:'nome_ii',name:"Sim'n'Tonic Nome II",short:'Nome II',role:'clock',dinIn:0,dinOut:2,dinThru:0,usb:true,channelMode:'none',channels:[],
    gotcha:'No DIN MIDI In. Tempo comes from its own knob or from the DAW over USB-C (U-SYNC is listed by Sim’n Tonic as Mac-only; on Windows use 24P mode). Both DIN outs send Clock + Start/Stop and forward any USB-MIDI the DAW sends. Start/Stop can be enabled per output.',ccs:[]},
   {id:'h4midi_wc',name:'CME H4MIDI WC',short:'H4MIDI WC',role:'router',dinIn:2,dinOut:2,dinThru:0,usb:true,usbHost:8,channelMode:'none',channels:[],
-   gotcha:'2 DIN IN / 2 DIN OUT, USB-C client (4 virtual ports to the computer) and a USB-A host port for up to 8 USB-MIDI devices through a USB hub. The host ports route and filter like the DIN ports. Routing and filters are set in HxMIDI Tools over USB. Put a Clock / Start / Stop / Continue / SPP filter on any input fed by a device that is itself a clock slave (Syntakt OUT → IN 2). Without it the merged output carries two clock streams, and the Syntakt receives its own clock back.',ccs:[]},
+   gotcha:'2 DIN IN / 2 DIN OUT, USB-C client (4 virtual ports to the computer) and a USB-A host port for up to 8 USB-MIDI devices through a USB hub. The host ports route and filter like the DIN ports. Routing and filters are set in HxMIDI Tools over USB. Put a Clock / Start / Stop / SPP filter on any input fed by a device that is itself a clock slave (Syntakt OUT → IN 2). Without it the merged output carries two clock streams, and the Syntakt receives its own clock back.',ccs:[]},
   {id:'quadra_thru',name:'MIDI Solutions Quadra Thru',short:'Quadra Thru',role:'splitter',dinIn:1,dinOut:0,dinThru:4,usb:false,channelMode:'none',channels:[],
    gotcha:'Passive 1→4 copy with no channel or message filtering, so every device on it sees all traffic on its input. It takes power from the MIDI input’s current loop; if a thru output drops data, use MIDI Solutions’ optional power supply.',ccs:[]},
   {id:'umc1820',name:'Behringer UMC1820',short:'UMC1820',role:'interface',dinIn:1,dinOut:1,dinThru:0,usb:true,channelMode:'none',channels:[],
@@ -568,7 +568,7 @@ function computeTopology(){
   if(dawToClock) warn.push({t:'i',m:'Ableton: in Preferences \u2192 Link/Tempo/MIDI, turn Sync on for the '+esc(clock.short)+' port only'+(router?'; turn it off for the '+esc(router.short)+' port':'')+(iface?' and the '+esc(iface.short)+' port':'')+'.'});
   if(edges.some(e=>e.from.port.startsWith('host'))) warn.push({t:'i',m:esc(router.short)+' USB-A host is in use: '+edges.filter(e=>e.from.port.startsWith('host')||e.to.port.startsWith('host')).map(e=>esc(dev(e.from.node===router.id?e.to.node:e.from.node).short)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'. With more than one device, use a USB hub (a powered hub if the devices draw bus power). Devices fed this way can\u2019t pass the signal on from their DIN THRU.'});
   const blocked=inputs.filter(i=>!i.clk&&i.owner!=='daw');
-  if(blocked.length) warn.push({t:'i',m:'HxMIDI Tools: filter Clock, Start, Stop, Continue and SPP on '+blocked.map(i=>'<b>'+i.port.toUpperCase().replace('IN','IN ')+'</b> ('+esc(dev(i.owner).short)+')').join(', ')+'. Clock and Start/Stop are System Real-Time messages with no channel, so channel filters never block them.'});
+  if(blocked.length) warn.push({t:'i',m:'HxMIDI Tools: filter Clock, Start, Stop and SPP on '+blocked.map(i=>'<b>'+i.port.toUpperCase().replace('IN','IN ')+'</b> ('+esc(dev(i.owner).short)+')').join(', ')+'. Clock and Start/Stop are System Real-Time messages with no channel, so channel filters never block them. (HxMIDI Tools won’t set a Continue filter; keep Transport Send off on clock slaves.)'});
   if(!warn.some(w=>w.t==='e')) warn.unshift({t:'ok',m:'Routing resolves: '+(M?esc(M.short):'Ableton')+' is master, '+receivers.length+' receivers reached, no channel collisions.'});
   return {mode,daw,clock,M,MDaw,router,splitter,iface,seqs,inputs,direct,nodes,edges,warn,shortage,receivers,coll,collDev,dedicated,toSplit};
 }
@@ -821,7 +821,7 @@ function renderRules(){
   const outs=topo.edges.filter(e=>e.from.node===r.id);
   let h='';
   const bl=topo.inputs.filter(i=>!i.clk&&i.owner!=='daw');
-  h+='<div class="small muted">Inputs</div><div class="rule">'+topo.inputs.map(i=>(i.port==='usb'?'USB-C':(i.port.startsWith('host')?'USB-A HOST '+i.port.slice(4):i.port.toUpperCase().replace('IN','IN ')))+' \u2190 '+esc(i.owner==='daw'?'Ableton':dev(i.owner).short)+(i.clk?'  (clock source)':'  BLOCK Clock/Start/Stop/Continue/SPP')).join('\n')+'</div>';
+  h+='<div class="small muted">Inputs</div><div class="rule">'+topo.inputs.map(i=>(i.port==='usb'?'USB-C':(i.port.startsWith('host')?'USB-A HOST '+i.port.slice(4):i.port.toUpperCase().replace('IN','IN ')))+' \u2190 '+esc(i.owner==='daw'?'Ableton':dev(i.owner).short)+(i.clk?'  (clock source)':'  BLOCK Clock/Start/Stop/SPP')).join('\n')+'</div>';
   h+='<div class="small muted">Output routing (one row per output port)</div>';
   outs.forEach(e=>{ const d=dev(e.to.node); h+='<div class="rule"><b>'+(e.from.port.startsWith('host')?'USB-A HOST '+e.from.port.slice(4):e.from.port.toUpperCase())+' → '+esc(d.short)+'</b>\n'+esc(routeLines(e))+'</div>'; });
   const free=Array.from({length:r.dinOut},(_,i)=>'out'+(i+1)).filter(p=>!outs.some(e=>e.from.port===p));
@@ -1167,17 +1167,24 @@ document.getElementById('rstBtn').onclick=()=>ask('Reset to the default rig?','C
    Router[36], FilterChannels[72], FilterStatus[72]   (uppercase hex strings, no padding: "0", "2000")
    Mapper[16] {inVal1Val2,outVal1Val2,cfg1..cfg4}, PresetSetting.
    HxMIDI Tools rejects a file whose ProductID doesn't match the connected unit; a set filter bit BLOCKS.
-   The index/bit tables below come from calibration exports (single-change presets saved from HxMIDI Tools).
-   Any entry still null makes export refuse rather than guess. */
+   Layout decoded from calibration exports (HxMIDI Tools 8.6, H4 device fw 7.0 / host fw 4.7):
+   - Router[row] is a bitmask of outputs for one input. Input rows: USB-A Host In 1-8 = 0-7, USB-C Virtual In 1-4 = 8-11,
+     WIDI BLE In = 12, MIDI In 1-2 = 13-14. Output bits: Host Out 1-8 = 0-7, USB-C Virtual Out 1-4 = 8-11, BLE Out = 12,
+     MIDI Out 1-2 = 13-14. (Factory preset and the user's LIVE SETUP preset both match.)
+   - Filter arrays: input ports use their router row; output ports use 15 + their router bit (MIDI Out 1 = 28).
+   - FilterChannels: channel N = bit N-1. FilterStatus bits follow the on-screen order: Note Off 0, Note On 1,
+     Key Pressure 2, Program Change 3, CC 4, Channel Pressure 5, Pitch Bend 6, SysEx 7, MTC 8, SPP 9, Song Select 10,
+     Tune Request 11, Clock 12, Start 13, (Continue 14), Stop 15. Confirmed: 0,1,2,3,9,12,13,15.
+   - HxMIDI Tools won't tick the Continue filter on any port, so the generator doesn't set bit 14 either. */
 const HXP={
-  verified:false,
+  verified:true,
   routerLen:36, filterLen:72, mapperLen:16,
-  inRow:{in1:null,in2:null,usb:null,host1:null},    // Router[] entry for an input port (hostN = host1 + N-1)
-  outBit:{out1:null,out2:null,usb:null,host1:null},  // bit inside a Router[] entry for an output port
-  fIn:{in1:null,in2:null,usb:null,host1:null},       // FilterChannels/FilterStatus entry for an input port
-  fOut:{out1:null,out2:null,usb:null,host1:null},    // ... for an output port
-  chBit:null,                                        // c => bit in FilterChannels for MIDI channel c
-  rtMask:null                                        // FilterStatus bits: Clock + Start + Continue + Stop + SPP
+  inRow:{in1:13,in2:14,usb:8,host1:0},     // Router[] entry for an input port (hostN = host1 + N-1; usb = USB-C Virtual In 1)
+  outBit:{out1:13,out2:14,usb:8,host1:0},  // bit inside a Router[] entry for an output port
+  fIn:{in1:13,in2:14,usb:8,host1:0},       // FilterChannels/FilterStatus entry for an input port
+  fOut:{out1:28,out2:29,usb:23,host1:15},  // ... for an output port
+  chBit:c=>c-1,                            // FilterChannels bit for MIDI channel c (set = blocked)
+  rtMask:(1<<12)|(1<<13)|(1<<15)|(1<<9)    // FilterStatus: Clock, Start, Stop, Song Position Pointer
 };
 const HXP_TPL_KEY='midi_rig_guide_hxp_template';
 const HXP_MAPPER0=()=>Array.from({length:HXP.mapperLen},()=>({inVal1Val2:'7F007F00',outVal1Val2:'7F007F00',cfg1:'F00F0F',cfg2:'5A000187',cfg3:'0',cfg4:'0'}));
@@ -1192,7 +1199,7 @@ function hxpCheck(o){
 function hxpName(s){ const n=String(s||'').replace(/[^A-Za-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().slice(0,16).trim(); return n||'RIG'; }
 function hxpIdx(map,port){ if(map[port]!=null) return map[port]; const m=/^host(\d+)$/.exec(port); return m&&map.host1!=null?map.host1+(+m[1])-1:null; }
 const portName=p=>p==='usb'?'USB-C 1':(p.startsWith('host')?'USB-A host '+p.slice(4):p.toUpperCase().replace(/(\D+)(\d)/,'$1 $2'));
-const RT_NAMES='Clock, Start, Continue, Stop, SPP';
+const RT_NAMES='Clock, Start, Stop, SPP';
 
 /* ================= HXP GENERATOR ================= */
 // What the H4 must do for topology t, in port terms (independent of the file encoding).

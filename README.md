@@ -14,7 +14,9 @@ A single-page phone app for a dawless MIDI rig built around a Nome II clock, a C
   3. Switch slots on stage with the H4 button or a MIDI message.
 - **Gear › H4MIDI preset template:** load one `.hxp` saved from your unit, so exports keep its exact header, mappers
   and preset-switch settings.
-- Exports stay locked until the file encoding is confirmed. See [CALIBRATION.md](CALIBRATION.md).
+- The file format was decoded and checked against a real H4MIDI WC; see [CALIBRATION.md](CALIBRATION.md).
+- Loading a preset replaces that slot's router, filters and mappers. HxMIDI Tools can't filter Continue, so keep
+  Transport Send off on clock slaves such as the Syntakt.
 
 ## Files
 - `index.html`: the whole app (HTML, CSS, JS). Data stays in `localStorage`.
