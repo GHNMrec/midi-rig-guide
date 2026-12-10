@@ -1,5 +1,5 @@
 // Offline support for the home-screen app. Bump VERSION when shipping new files.
-const VERSION = 'midi-rig-v9';
+const VERSION = 'midi-rig-v10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
