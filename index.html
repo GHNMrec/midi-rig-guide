@@ -242,6 +242,42 @@ details.sec>summary .sv{margin-left:auto;margin-right:6px;font-size:15px;color:v
 .gear .info:active{opacity:.55}
 .gear .nm{font-weight:400;font-size:17px}
 .gear .meta{font-size:13px;color:var(--mu);margin-top:3px}
+/* lcxl3 custom modes */
+.lxpad{padding:4px 10px 12px}
+.lxr{font-size:12px;color:var(--mu);margin:12px 2px 5px;text-transform:uppercase;letter-spacing:.02em}
+.lxg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.lxc{min-width:0;min-height:64px;border:0;border-radius:9px;background:var(--s2);color:var(--tx);padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;overflow:hidden;transition:opacity .12s}
+.lxc:active{opacity:.55}
+.lxc .dot{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--led)}
+.lxc.fader .dot{width:7px;height:15px;border-radius:3px;border:0;background:var(--mu2)}
+.lxc.button .dot{width:19px;height:11px;border-radius:3px;border:0;background:var(--led)}
+.lxc .n{font:600 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--tx)}
+.lxc .l{max-width:100%;min-height:2.2em;font-size:10px;line-height:1.1;color:var(--mu);text-align:center;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0 1px}
+.lxc.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--bd2)}
+.lxc.empty .pl{font-size:18px;line-height:1;color:var(--mu2)}
+.lxc.se{box-shadow:inset 0 0 0 2px var(--err)}
+.lxc.sw{box-shadow:inset 0 0 0 2px var(--clk)}
+.lxm,.lxi,.lxl,.lxt{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);padding:11px 16px;border:0;background:transparent;color:var(--tx);font:inherit;font-size:15px;text-align:left;transition:background .15s}
+.lxm:active,.lxi:active,.lxl:active,.lxt:active{background:var(--s2)}
+.lxm+.lxm,.lxi+.lxi,.lxl+.lxl{background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 16px) .5px;background-position:right top;background-repeat:no-repeat}
+.lxm .nm,.lxl .nm,.lxt .nm{display:block;font-size:17px}
+.lxm .meta,.lxi .meta,.lxl .meta,.lxt .meta{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.lxi .meta{margin:0 0 2px}
+.lxm::after,.lxl::after{content:"";flex:none;width:12px;height:12px;background:var(--mu2);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
+.lxt{flex-direction:column;align-items:flex-start;gap:0;padding:12px 0;border-top:.5px solid var(--sep);background:transparent}
+.lxs{flex:none;font:600 13px/1 -apple-system,system-ui,sans-serif;padding:5px 8px;border-radius:6px;background:rgba(48,209,88,.16);color:var(--ok)}
+.lxs.w{background:rgba(255,159,10,.16);color:var(--clk)}.lxs.e{background:rgba(255,69,58,.16);color:#FF6961}
+.lxd{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mu2);align-self:flex-start;margin-top:6px}
+.lxd.e{background:var(--err)}.lxd.w{background:var(--clk)}
+.lxl .sw_{flex:none;width:12px;height:12px;border-radius:3px}
+.lxf{display:block;font-size:13px;color:var(--mu);margin-bottom:12px}
+.lxf .inp,.lxf .seg,.lxf .lxsw{margin-top:6px}
+.lxsw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+.lxsw button{min-height:var(--tap);border:0;border-radius:10px;background:transparent;display:flex;align-items:center;justify-content:center}
+.lxsw i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.lxsw button[aria-checked=true] i{box-shadow:0 0 0 2px var(--s1),0 0 0 4px var(--tint)}
+.lxadv summary{font-size:15px;color:var(--tint-tx);min-height:var(--tap);display:flex;align-items:center;cursor:pointer}
+.lxo{margin:0;padding-left:20px;line-height:1.5}.lxo li+li{margin-top:6px}
 /* tab bar */
 nav.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(22,22,24,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 rgba(84,84,88,.65);display:flex;padding:0 var(--sar) var(--sab) var(--sal)}
 nav.tb button{flex:1;min-height:var(--tbh);border:0;background:transparent;color:var(--mu2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;letter-spacing:.01em}
@@ -390,6 +426,9 @@ nav.tb button:active svg{opacity:.6}
   <div id="ccList"></div>
 </section>
 
+<!-- LCXL -->
+<section class="tab" id="t-lx" role="tabpanel" aria-labelledby="tb-lx"><div id="lxBody"></div></section>
+
 <!-- GEAR -->
 <section class="tab" id="t-gear" role="tabpanel" aria-labelledby="tb-gear">
   <div class="row" style="margin-bottom:10px"><span class="grow small muted" id="gearCount"></span><button class="btn pri" id="addGear">+ Add Gear</button></div>
@@ -413,6 +452,7 @@ nav.tb button:active svg{opacity:.6}
   <button role="tab" id="tb-patch" data-tab="patch" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M5 8.2c0 5 7 3.5 7 7.6M19 8.2c0 5-7 3.5-7 7.6"/></svg>Patch</button>
   <button role="tab" id="tb-chan" data-tab="chan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="18" r="1.6" fill="currentColor"/></svg>Channels</button>
   <button role="tab" id="tb-cc" data-tab="cc" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="4"/><path d="M8 9l2.2-2.2"/><circle cx="17" cy="15" r="4"/><path d="M17 15l-2.6.8"/></svg>CCs</button>
+  <button role="tab" id="tb-lx" data-tab="lx" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.5" r="2.4"/><circle cx="12" cy="6.5" r="2.4"/><circle cx="18" cy="6.5" r="2.4"/><path d="M6 12.5v8M12 12.5v8M18 12.5v8"/><path d="M4.4 17.5h3.2M10.4 15h3.2M16.4 18.5h3.2"/></svg>LCXL</button>
   <button role="tab" id="tb-gear" data-tab="gear" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11v3M11 11v3M15 11v3"/><circle cx="18" cy="12.5" r=".8" fill="currentColor"/></svg>Gear</button>
 </nav>
 
@@ -493,7 +533,7 @@ function normDev(d){
   d.ccs=(Array.isArray(d.ccs)?d.ccs:[]).filter(c=>c&&Number.isInteger(+c.cc)).map(c=>({cc:+c.cc,param:String(c.param||''),notes:String(c.notes||''),sec:c.sec?String(c.sec):undefined}));
   return d;
 }
-function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null,plays:{},audio:normAudio(null,new Set())},devices:devs,scenes:[]}; }
+function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null,plays:{},audio:normAudio(null,new Set())},devices:devs,scenes:[],lcxl:{modes:[]}}; }
 // plays: {receiverId: [playerId…]} — which note sources a receiver hears. A missing key means every player.
 function normPlays(pl,ids){ const out={}; if(pl&&typeof pl==='object') Object.entries(pl).forEach(([id,arr])=>{ if(ids.has(id)&&Array.isArray(arr)) out[id]=[...new Set(arr.filter(x=>x==='daw'||ids.has(x)))]; }); return out; }
 // audio: {mixCh, mixAux, mix:{outKey:ch}, umc:{outKey:input}, ret:{outKey:'ins'|'auxN'|'mix'}}; outKey = devId+':'+label
@@ -552,6 +592,7 @@ function loadState(obj){
   if(typeof s.session.patchedCables!=='object'||!s.session.patchedCables) s.session.patchedCables={};
   s.session.bpm=clamp(+s.session.bpm||128,30,400);
   s.scenes=(Array.isArray(s.scenes)?s.scenes:[]).map(sc=>normScene(sc,s.devices)).filter(Boolean);
+  s.lcxl=lxNorm(s.lcxl);
   if(!s.scenes.some(sc=>sc.id===s.session.sceneId)) s.session.sceneId=null;
   return s;
 }
@@ -1194,7 +1235,7 @@ function noteVerdict(tr,ch){
 let live=[], timers=[], raf=0, running=false, nextBeat=0, beatN=0;
 const RM=window.matchMedia('(prefers-reduced-motion: reduce)');
 function animMode(){ return state.session.anim||(RM.matches?'leds':'full'); }
-let TAB=(()=>{ try{ const h=(location.hash||'').slice(1); return ['patch','chan','cc','gear'].includes(h)?h:'patch'; }catch(e){ return 'patch'; } })();
+let TAB=(()=>{ try{ const h=(location.hash||'').slice(1); return ['patch','chan','cc','lx','gear'].includes(h)?h:'patch'; }catch(e){ return 'patch'; } })();
 function curTab(){ return TAB; }
 function kick(){ if(!raf&&curTab()==='patch'&&!document.hidden) raf=requestAnimationFrame(loop); }
 function fire(srcId,pkt){
@@ -1636,20 +1677,345 @@ let toastT;
 function toast(m,c){ let t=document.getElementById('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; t.setAttribute('role','status'); t.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;transition:opacity .25s;pointer-events:none'; document.body.appendChild(t);} t.textContent=m; t.style.background=c==='w'?'#FF453A':'#0071E3'; t.style.color='#fff'; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0,2600); }
 const toastInfo=m=>toast(m,'i'), toastWarn=m=>toast(m,'w');
 
+/* ================= LCXL3 CUSTOM MODES (.syx) ================= */
+// Novation Components custom-mode file: two SysEx messages per mode.
+//   F0 00 20 29 02 15 05 00 45 <page> 7F 20 <nameLen> <name> <records> <labels> F7
+//   page 0 = knobs 16-39; page 3 = faders 40-47 (records, labels) then buttons 48-63 (records, labels).
+//   CC record: 49 id 02 <colour> <pressed colour> <(ch-1)|behaviour<<4> <flags> 00 <cc> <max> <min>
+//   flags: +16 on buttons, +64 = LCXL global channel. Empty control: 40 id. Label: 60+len id <ASCII>.
+// Decoded from Components exports; re-encoding the user's own files reproduces them byte for byte.
+const LX_HDR=[0xF0,0x00,0x20,0x29,0x02,0x15,0x05,0x00,0x45];
+const LX_COLS=[['Off',0,'#48484A'],['White',3,'#F2F2F7'],['Red',5,'#FF453A'],['Orange',9,'#FF9F0A'],['Yellow',13,'#FFD60A'],['Lime',17,'#B4E33D'],['Green',25,'#30D158'],['Turquoise',29,'#40C8B0'],['Cyan',33,'#64D2FF'],['Light blue',37,'#5AC8FA'],['Blue',41,'#0A84FF'],['Dark blue',45,'#5E5CE6'],['Purple',49,'#BF5AF2'],['Fuchsia',53,'#FF2DD1'],['Pink',57,'#FF6FA8']];
+const LX_DEVCOL={syntakt:9,typhon:33,opsix_mk2:49,sy01:25,rd9:13};
+const LX_RES={
+  syntakt:{6:'NRPN data entry',38:'NRPN data entry',98:'NRPN select',99:'NRPN select',120:'All Sound Off',121:'Reset All Controllers',123:'All Notes Off'},
+  opsix_mk2:{0:'bank select',32:'bank select',64:'the damper pedal (notes hang)',120:'All Sound Off',121:'Reset All Controllers'},
+  typhon:{0:'bank select',32:'bank select',64:'sustain (notes hang)',120:'All Sound Off',123:'All Notes Off'}};
+let lxOpen=null, lxLast={d:null,s:0};
+function lxAscii(s,n){ return String(s==null?'':s).replace(/[^\x20-\x7D]/g,'').slice(0,n); }
+function lxNorm(o){ o=o&&typeof o==='object'?o:{}; return {modes:(Array.isArray(o.modes)?o.modes:[]).map(lxNormMode).filter(Boolean)}; }
+function lxNormMode(m){
+  if(!m||typeof m!=='object') return null;
+  const c={}, n7=(v,dflt)=>{ v=parseInt(v,10); return Number.isInteger(v)?clamp(v,0,127):dflt; };
+  Object.entries(m.c&&typeof m.c==='object'?m.c:{}).forEach(([k,v])=>{
+    const id=+k; if(!(id>=16&&id<=63)||!v||typeof v!=='object') return;
+    const x={l:lxAscii(v.l,31)}, cc=parseInt(v.cc,10);
+    if(Number.isInteger(cc)&&cc>=0&&cc<=127){
+      Object.assign(x,{cc,col:n7(v.col,0),on:n7(v.on,0),beh:clamp(parseInt(v.beh,10)||0,0,7),hi:n7(v.hi,127),lo:n7(v.lo,0)});
+      if(v.d){ x.d=String(v.d); x.s=Math.max(0,parseInt(v.s,10)||0); }
+      else if(v.g){ x.g=1; x.gn=clamp(parseInt(v.gn,10)||0,0,15); }
+      else x.ch=normCh(v.ch);
+      if(v.x) x.x=String(v.x).slice(0,24);
+    }
+    if(x.cc!=null||x.l) c[id]=x;
+  });
+  return {id:String(m.id||('lx_'+Math.random().toString(36).slice(2,8))),name:lxAscii(m.name,16).trim()||'MODE',c};
+}
+const lxKind=id=>id<40?'knob':id<48?'fader':'button';
+const lxWhere=id=>id<40?'Knob row '+(((id-16)>>3)+1)+' · '+((id-16)%8+1):id<48?'Fader '+(id-39):'Button row '+(id<56?'A':'B')+' · '+((id-48)%8+1);
+const lxHex=v=>(LX_COLS.find(c=>c[1]===v)||[0,0,'#8E8E93'])[2];
+const lxModes=()=>state.lcxl.modes;
+// Resolved channel: 1-16, 'g' for the LCXL global channel, or null when the linked gear slot has none.
+function lxCh(c){ if(c.g) return 'g'; if(c.d){ const d=dev(c.d), s=d&&d.channels[c.s]; return s&&s.ch||null; } return c.ch||null; }
+function lxDesc(c){
+  const ch=lxCh(c); if(ch==='g') return 'LCXL global channel';
+  if(c.d){ const d=dev(c.d); if(!d) return 'Removed gear'; const s=d.channels[c.s]; return d.short+(d.channels.length>1&&s?' '+s.label:'')+' · '+(ch?'ch '+ch:'no channel'); }
+  const who=ch?[...new Set((buildChannelIndex(true).get(ch)||[]).map(x=>x.d.short+(x.d.channels.length>1?' '+x.s.label:'')))]:[];
+  return 'ch '+(ch||'—')+(who.length?' · '+who.join(', '):'');
+}
+
+/* --- codec --- */
+function lxEncode(m){
+  const nm=lxAscii(m.name,16).trim()||'MODE', nb=[...nm].map(x=>x.charCodeAt(0)), out=[];
+  const rec=id=>{ const c=m.c[id]; if(!c||c.cc==null) return [0x40,id];
+    const ch=lxCh(c), g=ch==='g'; if(!g&&!ch) throw new Error((c.l||lxWhere(id))+' has no MIDI channel');
+    const p=[2,c.col|0,c.on|0,(g?(c.gn==null?1:c.gn):ch-1)|((c.beh|0)<<4),(id>=48?16:0)|(g?64:0),0,c.cc,c.hi==null?127:c.hi,c.lo|0];
+    return [0x40+p.length,id].concat(p); };
+  const lab=id=>{ const t=[...lxAscii((m.c[id]||{}).l,31)].map(x=>x.charCodeAt(0)); return [0x60+t.length,id].concat(t); };
+  const ids=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  [[0,[ids(16,39)]],[3,[ids(40,47),ids(48,63)]]].forEach(([pg,groups])=>{
+    out.push(...LX_HDR,pg,0x7F,0x20,nb.length,...nb);
+    groups.forEach(g=>{ g.forEach(id=>out.push(...rec(id))); g.forEach(id=>out.push(...lab(id))); });
+    out.push(0xF7);
+  });
+  return new Uint8Array(out);
+}
+function lxDecode(bytes){
+  const c={}; let name='', pos=0, pages=0, skipped=0;
+  while(pos<bytes.length){
+    if(bytes[pos]!==0xF0){ pos++; continue; }
+    const end=bytes.indexOf(0xF7,pos); if(end<0) break;
+    const b=bytes.subarray(pos,end+1); pos=end+1;
+    if(b.length<14||LX_HDR.some((v,i)=>b[i]!==v)) continue;
+    const n=b[12]; name=String.fromCharCode(...b.subarray(13,13+n)); let p=13+n; pages++;
+    if(b[p]===0x21&&b[p+1]===0) p+=2;
+    while(p<b.length-1){
+      const t=b[p], id=b[p+1], isLab=t>=0x60, ln=t-(isLab?0x60:0x40);
+      if(ln<0||p+2+ln>b.length-1) throw new Error('This file is damaged or isn’t a Components custom mode.');
+      const pl=b.subarray(p+2,p+2+ln); p+=2+ln;
+      if(id<16||id>63) continue;
+      const x=c[id]||(c[id]={l:''});
+      if(isLab){ x.l=String.fromCharCode(...pl); continue; }
+      if(!pl.length) continue;
+      if(pl[0]!==2||pl.length!==9){ skipped++; continue; }
+      Object.assign(x,{cc:pl[6],col:pl[1],on:pl[2],beh:pl[3]>>4,hi:pl[7],lo:pl[8]});
+      if(pl[4]&64){ x.g=1; x.gn=pl[3]&15; } else x.ch=(pl[3]&15)+1;
+    }
+  }
+  if(!pages) throw new Error('No Launch Control XL 3 custom mode found in this file.');
+  Object.keys(c).forEach(k=>{ if(c[k].cc==null&&!c[k].l) delete c[k]; });
+  return {name,c,skipped};
+}
+
+/* --- checks --- */
+function lxIssues(m){
+  const out=[], idx=buildChannelIndex(true), seen={}, lc=dev('lcxl3');
+  if(!lc||!isActive(lc)) out.push({sev:'i',id:null,t:'The LCXL3 is switched off in this rig, so the Patch tab doesn’t route it. Turn it on under Gear.'});
+  Object.keys(m.c).map(Number).sort((a,b)=>a-b).forEach(id=>{
+    const c=m.c[id]; if(c.cc==null) return;
+    const L=c.l||lxWhere(id), P=(sev,t)=>out.push({sev,id,t}), ch=lxCh(c);
+    if(c.d&&!dev(c.d)){ P('e',L+': its gear was removed from the rig. Pick other gear or a channel.'); return; }
+    if(!ch){ P('e',L+': '+lxDesc(c)+'. Set a channel on the Channels tab.'); return; }
+    if(ch==='g'){ P('i',L+': sends on the LCXL’s global channel, set on the unit.'); return; }
+    const k=ch+'|'+c.cc; if(seen[k]!=null){ const o=m.c[seen[k]].l; P('w',L+' sends the same CC on the same channel as '+(o&&o!==c.l?o:lxWhere(seen[k]).toLowerCase())+'.'); } else seen[k]=id;
+    const hear=[...new Set((idx.get(ch)||[]).map(x=>x.d))];
+    if(c.x){ P('i',L+': CC '+c.cc+' is a '+c.x+' CC, not part of the stock map.'); return; }
+    if(c.d){
+      const d=dev(c.d);
+      if(!isActive(d)) P('w',L+': the '+d.short+' is switched off in this rig.');
+      const oth=hear.filter(x=>x!==d); if(oth.length) P('w',L+': channel '+ch+' also reaches '+oth.map(x=>x.short).join(', ')+', so it moves both.');
+      lxCcCheck(d,c,P,L);
+    } else if(!hear.length) P('i',L+': nothing in this rig listens on channel '+ch+'.');
+    else if(!hear.some(d=>!d.ccs.length||d.ccs.some(x=>x.cc===c.cc))) P('w',L+': CC '+c.cc+' isn’t in the CC map of '+hear.map(x=>x.short).join(' or ')+' on channel '+ch+'.');
+    else hear.forEach(d=>{ const r=(LX_RES[d.id]||{})[c.cc]; if(r) P('w',L+': CC '+c.cc+' is '+r+' on the '+d.short+'.'); });
+  });
+  return out;
+}
+function lxCcCheck(d,c,P,L){
+  const r=(LX_RES[d.id]||{})[c.cc]; if(r) P('w',L+': CC '+c.cc+' is '+r+' on the '+d.short+'.');
+  else if(d.ccs.length&&!d.ccs.some(x=>x.cc===c.cc)) P('w',L+': CC '+c.cc+' isn’t in the '+d.short+' CC map, so it may do nothing.');
+}
+function lxPort(){ try{ const e=computeTopology().edges.find(e=>e.from.node==='lcxl3'); return e?(e.medium==='usb'?'USB':'DIN'):null; }catch(err){ return null; } }
+
+/* --- templates: CC numbers from the app's CC maps; channels come from the rig when the mode is made --- */
+function lxT(id,slot,cc,l,o){
+  const d=dev(id); if(!d) return null;
+  const s=slot==null?0:typeof slot==='number'?slot:d.channels.findIndex(x=>x.label===slot);
+  if(s<0||!d.channels[s]) return null;
+  return Object.assign({d:id,s,cc,l,col:LX_DEVCOL[id]||3,on:0,beh:0,hi:127,lo:0},o||{});
+}
+const lxTrk=()=>{ const d=dev('syntakt'); return d?d.channels.filter(s=>/^Trk \d+$/.test(s.label)&&s.ch).map(s=>s.label):[]; };
+const lxPad=(a,n)=>{ a=a.slice(0,n); while(a.length<n) a.push(null); return a; };
+const lxTn=t=>t.replace('Trk ','T');
+function lxLay(k,f,b){
+  const c={};
+  (k||[]).forEach((x,i)=>{ if(x&&i<24) c[16+i]=x; });
+  (f||[]).forEach((x,i)=>{ if(x&&i<8){ x.col=0; c[40+i]=x; } });
+  (b||[]).forEach((x,i)=>{ if(x&&i<16){ if(!x.on) x.on=3; c[48+i]=x; } });
+  return c;
+}
+const LX_TG={beh:2}, LX_MUTE={beh:2,col:5}, LX_MAX={x:'Syntakt MAX'};
+const SA=(cc,l)=>lxT('syntakt','Auto',cc,l), SF=(cc,l,o)=>lxT('syntakt','FX',cc,l,o), TR=(t,cc,l,o)=>lxT('syntakt',t,cc,l,o);
+const TY=(cc,l,o)=>lxT('typhon',null,cc,l,o), OP=(cc,l,o)=>lxT('opsix_mk2',null,cc,l,o), SY=(cc,l)=>lxT('sy01',0,cc,l);
+const LX_TPL=[
+  {n:'SYNTAKT AUTO',t:'Syntakt: selected track',d:'Synth, filter, amp and LFOs of whichever track is selected (Auto channel).',b:()=>lxLay(
+    [17,18,19,20,21,22,23,24].map((c,i)=>SA(c,'SYN '+'ABCDEFGH'[i])).concat([[70,'F ATK'],[71,'F DEC'],[72,'F SUS'],[73,'F REL'],[74,'FREQ'],[75,'RESO'],[76,'F TYPE'],[77,'F ENV'],
+     [79,'A ATK'],[80,'A HOLD'],[81,'A DEC'],[82,'A SUS'],[83,'A REL'],[84,'DEL SEND'],[85,'REV SEND'],[10,'PAN']].map(([c,l])=>SA(c,l))),
+    [[7,'VOL'],[26,'BASE'],[27,'WIDTH'],[78,'F DELAY'],[102,'LFO1 SPD'],[109,'LFO1 DEP'],[112,'LFO2 SPD'],[119,'LFO2 DEP']].map(([c,l])=>SA(c,l)))},
+  {n:'SYNTAKT MUTES',t:'Syntakt: track mutes',d:'A mute button (CC 94) for every track that has a channel.',b:()=>lxLay([],[],lxTrk().slice(0,16).map(t=>TR(t,94,lxTn(t)+' MUTE',LX_MUTE)))},
+  {n:'SYNTAKT MIXER',t:'Syntakt: mixer',d:'First 8 tracks with a channel: delay and reverb sends, filter, level and mute.',b:()=>{ const t=lxTrk().slice(0,8);
+    return lxLay([].concat(lxPad(t.map(x=>TR(x,84,lxTn(x)+' DEL')),8),lxPad(t.map(x=>TR(x,85,lxTn(x)+' REV')),8),lxPad(t.map(x=>TR(x,74,lxTn(x)+' FREQ')),8)),
+      t.map(x=>TR(x,95,lxTn(x)+' LVL')),t.map(x=>TR(x,94,lxTn(x)+' MUTE',LX_MUTE))); }},
+  {n:'SYNTAKT FX',t:'Syntakt: FX track',d:'Drive, FX filter, delay, reverb and the FX amp on the FX channel.',b:()=>lxLay(
+    [[15,'DRIVE'],[70,'FREQ'],[71,'RESO'],[72,'F TYPE'],[73,'F ENV'],[75,'F ATK'],[76,'F DEC'],[78,'F REL'],
+     [21,'DLY TIME'],[22,'PINGPONG'],[23,'DLY WID'],[24,'DLY FDBK'],[25,'DLY HPF'],[26,'DLY LPF'],[27,'DLY>REV'],[28,'DLY VOL'],
+     [29,'REV PRE'],[30,'REV DEC'],[31,'SHELF F'],[89,'SHELF G'],[90,'REV HPF'],[91,'REV LPF'],[92,'REV VOL'],[10,'PAN']].map(([c,l])=>SF(c,l)),
+    [[7,'VOL'],[79,'A ATK'],[80,'A HOLD'],[81,'A DEC'],[82,'A SUS'],[83,'A REL'],[84,'DEL SEND'],[85,'REV SEND']].map(([c,l])=>SF(c,l)))},
+  {n:'PERFORMANCE',t:'Live performance',d:'Master filter, FX, the synths’ filters, track levels and mutes. Uses the Syntakt MAX master-filter CCs (3, 9, 12, 13 on the FX channel).',b:()=>{ const t=lxTrk();
+    return lxLay([].concat(
+      [SF(12,'MX FREQ',LX_MAX),SF(13,'MX RESO',LX_MAX),SF(15,'DRIVE'),SF(24,'DLY FDBK'),SF(30,'REV DEC'),OP(74,'OP CUT'),TY(74,'TY CUT'),TY(71,'TY RESO')],
+      lxPad(t.slice(0,4).map(x=>TR(x,84,lxTn(x)+' DEL')),4),[OP(103,'OP2 LVL'),TY(85,'TY FX1 MIX'),SY(80,'SY V1 DEC'),SY(81,'SY V2 DEC')],
+      [SF(21,'DLY TIME'),SF(23,'DLY WID'),SF(29,'REV PRE'),SF(92,'REV VOL'),OP(81,'OP FX1'),OP(82,'OP FX2'),TY(83,'TY FX1 P1'),TY(91,'TY FX2 MIX')]),
+      lxPad(t.slice(0,6).map(x=>TR(x,95,lxTn(x)+' LVL')),6).concat([OP(102,'OP1 LVL'),SF(7,'FX VOL')]),
+      lxPad(t.slice(0,14).map(x=>TR(x,94,lxTn(x)+' MUTE',LX_MUTE)),14).concat([SF(9,'MX TYPE',Object.assign({},LX_MAX,LX_TG)),SF(3,'MX ON',Object.assign({},LX_MAX,LX_TG))])); }},
+  {n:'TYPHON',t:'Typhon',d:'Filter, waveshape, FX, mods and both envelopes.',b:()=>lxLay(
+    [[74,'CUTOFF'],[71,'RESO'],[6,'EG LVL'],[12,'F TIME'],[70,'WAVE'],[77,'TUNE 2'],[4,'FILTER FM'],[78,'A TIME'],
+     [83,'FX1 P1'],[84,'FX1 P2'],[85,'FX1 MIX'],[81,'HP CUT'],[87,'FX2 P1'],[91,'FX2 MIX'],[95,'FX3 FEED'],[97,'FX3 MIX'],
+     [13,'M1 P1'],[14,'M1 P2'],[21,'M1>CUT'],[20,'M1>WAVE'],[30,'M2 P1'],[31,'M2 P2'],[39,'M2>CUT'],[5,'GLIDE']].map(([c,l])=>TY(c,l)),
+    [[8,'F ATK'],[9,'F DEC'],[10,'F SUS'],[11,'F REL'],[73,'A ATK'],[80,'A DEC'],[79,'A SUS'],[72,'A REL']].map(([c,l])=>TY(c,l)),
+    [TY(68,'LEGATO',LX_TG)])},
+  {n:'OPSIX',t:'opsix mkII',d:'Operator ratios and levels, filter, envelope, FX and glide.',b:()=>lxLay(
+    [1,2,3,4,5,6].map(i=>OP(107+i,'RATIO '+i)).concat([OP(73,'ATTACK'),OP(79,'DECAY'),OP(74,'CUTOFF'),OP(71,'RESO'),OP(70,'ALGO'),OP(81,'FX1'),OP(82,'FX2'),OP(83,'FX3'),OP(5,'GLIDE')]),
+    [1,2,3,4,5,6].map(i=>OP(101+i,'OP'+i+' LVL')),
+    [OP(65,'GLIDE MODE',LX_TG)])},
+  {n:'MODE',t:'Blank',d:'Every control empty.',b:()=>({})}
+];
+
+/* --- views --- */
+function lxStatus(iss){
+  const e=iss.filter(x=>x.sev==='e').length, w=iss.filter(x=>x.sev==='w').length;
+  return e?{c:'e',t:e+' to fix'}:w?{c:'w',t:w+' to check'}:{c:'ok',t:'Ready'};
+}
+function renderLx(){
+  const box=document.getElementById('lxBody'); if(!box) return;
+  const m=lxOpen&&lxModes().find(x=>x.id===lxOpen);
+  if(!m){ lxOpen=null; return lxRenderList(box); }
+  lxRenderMode(box,m);
+}
+function lxRenderList(box){
+  const ms=lxModes();
+  let h='<div class="row" style="margin-bottom:10px"><span class="grow small muted">'+(ms.length?ms.length+' mode'+(ms.length>1?'s':'')+' · the LCXL holds 15':'Custom modes for the Launch Control XL 3')+'</span>'
+    +'<label class="btn" style="position:relative;overflow:hidden">Import .syx<input type="file" id="lxImp" style="position:absolute;inset:0;opacity:0" aria-label="Import a custom mode .syx"></label>'
+    +'<button class="btn pri" id="lxNew">+ New mode</button></div>';
+  if(!ms.length) h+='<div class="empty">No modes yet. Start one from a template, or import a .syx exported from Novation Components.</div>';
+  else h+='<div class="card" style="padding:0">'+ms.map(m=>{ const n=Object.values(m.c).filter(c=>c.cc!=null).length, st=lxStatus(lxIssues(m));
+    return '<button class="lxm" data-m="'+esc(m.id)+'"><span class="grow"><span class="nm">'+esc(m.name)+'</span><span class="meta">'+n+' of 48 controls</span></span><span class="lxs '+st.c+'">'+st.t+'</span><i class="chev" aria-hidden="true"></i></button>'; }).join('')+'</div>';
+  if(ms.length>1) h+='<button class="btn" id="lxAll" style="width:100%">Export all as .syx</button>';
+  h+='<p class="small muted" style="margin:12px 4px">Channels come from this rig: a knob set to the opsix sends on the opsix’s channel. If you change channels on the Channels tab, export again.</p>';
+  box.innerHTML=h;
+  box.querySelectorAll('.lxm').forEach(b=>b.onclick=()=>{ lxOpen=b.dataset.m; renderLx(); window.scrollTo(0,0); });
+  document.getElementById('lxNew').onclick=lxNewSheet;
+  document.getElementById('lxImp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) lxImport(f); };
+  const all=document.getElementById('lxAll'); if(all) all.onclick=()=>lxExport(ms);
+}
+function lxCell(m,id,sev){
+  const c=m.c[id], k=lxKind(id), w=lxWhere(id);
+  if(!c||c.cc==null) return '<button class="lxc empty" data-id="'+id+'" aria-label="'+esc(w)+', empty"><span class="pl" aria-hidden="true">+</span>'+(c&&c.l?'<span class="l">'+esc(c.l)+'</span>':'')+'</button>';
+  return '<button class="lxc '+k+(sev?' s'+sev:'')+'" data-id="'+id+'" style="--led:'+lxHex(c.col)+'" aria-label="'+esc(w+', '+(c.l||'no label')+', CC '+c.cc+', '+lxDesc(c))+'"><i class="dot" aria-hidden="true"></i><span class="n">'+c.cc+'</span><span class="l">'+esc(c.l||'')+'</span></button>';
+}
+function lxRenderMode(box,m){
+  const iss=lxIssues(m), worst={}; iss.forEach(x=>{ if(x.id==null) return; const r={e:3,w:2,i:1}; if(!worst[x.id]||r[x.sev]>r[worst[x.id]]) worst[x.id]=x.sev; });
+  const st=lxStatus(iss), port=lxPort();
+  const grid=(a,b,title)=>'<div class="lxr">'+title+'</div><div class="lxg">'+Array.from({length:b-a+1},(_,i)=>lxCell(m,a+i,worst[a+i])).join('')+'</div>';
+  const used=Object.keys(m.c).map(Number).filter(id=>m.c[id].cc!=null).sort((a,b)=>a-b);
+  let h='<div class="row" style="margin-bottom:10px"><button class="btn" id="lxBack">‹ Modes</button><span class="grow"></span><button class="btn pri" id="lxExp">Export .syx</button></div>'
+    +'<div class="card"><label class="small muted" for="lxName">Mode name (shown on the LCXL)</label><input class="inp" id="lxName" maxlength="16" autocomplete="off" spellcheck="false" value="'+esc(m.name)+'" style="margin-top:6px">'
+    +'<div class="row" style="margin-top:10px"><span class="lxs '+st.c+'">'+st.t+'</span><span class="small muted grow">'+used.length+' of 48 controls'+(port?' · rig sends it over '+port:'')+'</span></div></div>'
+    +'<div class="card lxpad">'+grid(16,23,'Knobs · row 1')+grid(24,31,'Row 2')+grid(32,39,'Row 3')+grid(40,47,'Faders')+grid(48,55,'Buttons · row A')+grid(56,63,'Row B')
+    +'<p class="small muted" style="margin:10px 0 0">Tap a control to set it. Numbers are CCs; the colour is the LED.</p></div>';
+  if(iss.length) h+='<h2 class="gh">To check</h2><div class="card" style="padding:0">'+iss.map((x,i)=>'<button class="lxi" data-i="'+i+'"><span class="lxd '+x.sev+'" aria-hidden="true"></span><span class="grow"><span class="meta">'+(x.id==null?'Mode':esc(lxWhere(x.id)))+'</span>'+esc(x.t)+'</span></button>').join('')+'</div>';
+  if(used.length) h+='<h2 class="gh">Mapped controls</h2><div class="card" style="padding:0">'+used.map(id=>{ const c=m.c[id];
+    return '<button class="lxl" data-id="'+id+'"><i class="sw_" style="background:'+(lxKind(id)==='fader'?'var(--mu2)':lxHex(c.col))+'" aria-hidden="true"></i><span class="grow"><span class="nm">'+esc(c.l||'(no label)')+' <span class="mono muted">CC '+c.cc+'</span></span><span class="meta">'+esc(lxWhere(id)+' · '+lxDesc(c))+(lxKind(id)==='button'?(c.beh===2?' · toggle':' · momentary'):'')+'</span></span><i class="chev" aria-hidden="true"></i></button>'; }).join('')+'</div>';
+  h+='<details class="acc"><summary>Load it on the LCXL</summary><div class="acc-b small"><ol class="lxo">'
+    +'<li>Tap <b>Export .syx</b> and save the file (Files on iPhone).</li>'
+    +'<li>In Novation Components, open the Launch Control XL 3, import the file into a Custom Mode slot and send it to the unit.</li>'
+    +'<li>Output Port and Merge aren’t stored in the file. On the LCXL (Shift + Mode), set this mode’s Output Port to '+(port?'<b>'+port+'</b>, which is how this rig connects it':'the port your rig uses')+'.</li>'
+    +'<li>Knobs and faders are written as absolute CCs; buttons as momentary or toggle, as set here.</li>'
+    +'</ol></div></details>'
+    +'<div class="row" style="margin:4px 0 12px"><button class="btn grow" id="lxDup">Duplicate</button><button class="btn warn grow" id="lxDel">Delete mode</button></div>';
+  box.innerHTML=h;
+  document.getElementById('lxBack').onclick=()=>{ lxOpen=null; renderLx(); window.scrollTo(0,0); };
+  document.getElementById('lxExp').onclick=()=>lxExport([m]);
+  const nm=document.getElementById('lxName');
+  nm.oninput=()=>{ const v=lxAscii(nm.value,16); if(v!==nm.value) nm.value=v; };
+  nm.onchange=()=>{ m.name=lxAscii(nm.value,16).trim()||'MODE'; nm.value=m.name; save(); };
+  box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>lxEdit(m,+b.dataset.id));
+  box.querySelectorAll('.lxi').forEach(b=>b.onclick=()=>{ const x=iss[+b.dataset.i]; if(x.id!=null) lxEdit(m,x.id); else showTab('gear'); });
+  document.getElementById('lxDup').onclick=()=>{ const c=lxNormMode(JSON.parse(JSON.stringify(m))); c.id='lx_'+Math.random().toString(36).slice(2,8); c.name=lxAscii(m.name.slice(0,13)+' 2',16); lxModes().push(c); save(); lxOpen=c.id; renderLx(); window.scrollTo(0,0); toastInfo('Duplicated as “'+c.name+'”.'); };
+  document.getElementById('lxDel').onclick=()=>ask('Delete “'+m.name+'”?','It’s removed from this app only. Nothing changes on the LCXL.','Delete',()=>{ state.lcxl.modes=lxModes().filter(x=>x!==m); save(); lxOpen=null; renderLx(); });
+}
+function lxNewSheet(){
+  const body=document.createElement('div');
+  body.innerHTML='<p class="small muted" style="margin:0 0 8px">Templates fill in CCs from this rig’s CC maps and channels. You can change any control afterwards.</p>'
+    +LX_TPL.map((t,i)=>'<button class="lxt" data-i="'+i+'"><span class="nm">'+esc(t.t)+'</span><span class="meta">'+esc(t.d)+'</span></button>').join('');
+  body.querySelectorAll('.lxt').forEach(b=>b.onclick=()=>{ const t=LX_TPL[+b.dataset.i];
+    const m=lxNormMode({name:t.n,c:t.b()}); lxModes().push(m); save(); closeSheet(); lxOpen=m.id; renderLx(); window.scrollTo(0,0); });
+  openSheet('New mode',body);
+}
+function lxImport(f){
+  const r=new FileReader();
+  r.onload=()=>{ try{
+      const bytes=new Uint8Array(r.result), o=lxDecode(bytes), m=lxNormMode({name:o.name,c:o.c});
+      lxModes().push(m); save(); lxOpen=m.id; renderLx(); window.scrollTo(0,0);
+      let same=false; try{ const e=lxEncode(m); same=e.length===bytes.length&&e.every((v,i)=>v===bytes[i]); }catch(err){}
+      toastInfo(o.skipped?o.skipped+' control'+(o.skipped>1?'s use':' uses')+' notes, program change or NRPN, which this app doesn’t edit; they were left empty.':same?'Imported “'+m.name+'”. Exporting it unchanged gives back the same file.':'Imported “'+m.name+'”.');
+    }catch(err){ toastWarn(err.message||'Couldn’t read that file.'); } };
+  r.onerror=()=>toastWarn('Couldn’t read that file.');
+  r.readAsArrayBuffer(f);
+}
+function lxExport(list){
+  const files=[];
+  for(const m of list){
+    const e=lxIssues(m).filter(x=>x.sev==='e');
+    if(e.length){ toastWarn(m.name+': '+e[0].t); if(list.length===1) return; continue; }
+    try{ files.push({name:(lxAscii(m.name,16).trim().replace(/[^A-Za-z0-9 _-]/g,'')||'MODE')+'.syx',text:lxEncode(m)}); }catch(err){ toastWarn(m.name+': '+err.message); return; }
+  }
+  const seen={}; files.forEach(f=>{ const b=f.name.slice(0,-4); if(seen[b]) f.name=b+' '+(++seen[b])+'.syx'; else seen[b]=1; });
+  if(files.length) deliverFiles(files);
+}
+function lxEdit(m,id){
+  const kind=lxKind(id), had=m.c[id]&&m.c[id].cc!=null;
+  const x=Object.assign({l:'',cc:null,col:kind==='fader'?0:3,on:kind==='button'?3:0,beh:0,hi:127,lo:0},JSON.parse(JSON.stringify(m.c[id]||{})));
+  if(!had&&!x.d&&x.ch==null&&!x.g){ if(lxLast.d&&dev(lxLast.d)){ x.d=lxLast.d; x.s=lxLast.s; } else x.ch=1; if(x.d&&kind!=='fader') x.col=LX_DEVCOL[x.d]||3; }
+  let autoL=x.l, other=false; // picking a new parameter renames the control unless a label was typed here
+  const gear=state.devices.filter(d=>d.channelMode!=='none'&&d.role!=='controller'&&d.channels.length);
+  const body=document.createElement('div');
+  const swatches=(key,cur)=>'<div class="lxsw" role="radiogroup" aria-label="'+(key==='on'?'Pressed colour':'Colour')+'">'+LX_COLS.map(([n,v,hx])=>'<button type="button" role="radio" aria-checked="'+(cur===v)+'" aria-label="'+n+'" data-k="'+key+'" data-v="'+v+'"><i style="background:'+hx+'"></i></button>').join('')+'</div>';
+  function draw(){
+    const d=x.d&&dev(x.d), map=d?d.ccs:[], inMap=map.some(c=>c.cc===x.cc);
+    if(x.cc!=null&&!inMap) other=true;
+    let h='<p class="small muted" style="margin:0 0 10px">'+esc(lxWhere(id))+'</p>'
+      +'<label class="lxf">Gear<select class="inp" id="lxG"><option value="">Any channel</option>'+gear.map(g=>'<option value="'+esc(g.id)+'"'+(x.d===g.id?' selected':'')+'>'+esc(g.short+(isActive(g)?'':' (off)'))+'</option>').join('')+'</select></label>';
+    if(d&&d.channels.length>1) h+='<label class="lxf">Part<select class="inp" id="lxS">'+d.channels.map((s,i)=>'<option value="'+i+'"'+(x.s===i?' selected':'')+'>'+esc(s.label)+' · '+(s.ch?'ch '+s.ch:'no channel')+'</option>').join('')+'</select></label>';
+    if(!d) h+='<label class="lxf">MIDI channel<select class="inp" id="lxC">'+(x.g?'<option value="g" selected>LCXL global</option>':'')+Array.from({length:16},(_,i)=>'<option value="'+(i+1)+'"'+(!x.g&&x.ch===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label>';
+    else h+='<p class="small muted" style="margin:-2px 0 10px">Sends on '+(lxCh(x)?'channel '+lxCh(x):'no channel yet: set one on the Channels tab')+'.</p>';
+    if(map.length){
+      const secs=[...new Set(map.map(c=>c.sec||''))];
+      h+='<label class="lxf">Parameter<select class="inp" id="lxP"><option value="">Choose…</option>'+secs.map(s=>'<optgroup label="'+esc(s||'Other')+'">'+map.filter(c=>(c.sec||'')===s).map(c=>'<option value="'+c.cc+'|'+esc(c.param)+'"'+(!other&&x.cc===c.cc&&x._p===c.param?' selected':'')+'>CC '+c.cc+' · '+esc(c.param)+'</option>').join('')+'</optgroup>').join('')+'<option value="other"'+(other?' selected':'')+'>Other CC number…</option></select></label>';
+    }
+    if(!map.length||other) h+='<label class="lxf">CC number<input class="inp" id="lxN" type="number" inputmode="numeric" min="0" max="127" value="'+(x.cc==null?'':x.cc)+'"></label>';
+    h+='<label class="lxf">Label<input class="inp" id="lxL" maxlength="31" autocomplete="off" spellcheck="false" value="'+esc(x.l)+'"></label>';
+    if(kind==='button') h+='<div class="lxf">Button<div class="seg" role="group" aria-label="Button behaviour"><button type="button" data-b="0" aria-pressed="'+(x.beh!==2)+'">Momentary</button><button type="button" data-b="2" aria-pressed="'+(x.beh===2)+'">Toggle</button></div></div>';
+    if(kind!=='fader') h+='<div class="lxf">'+(kind==='button'?'Colour when off':'LED colour')+swatches('col',x.col)+'</div>';
+    if(kind==='button') h+='<div class="lxf">Colour when on'+swatches('on',x.on)+'</div>';
+    h+='<details class="lxadv"'+(x.lo!==0||x.hi!==127?' open':'')+'><summary>Value range</summary><div class="row" style="margin-top:8px"><label class="grow small">Min<input class="inp" id="lxLo" type="number" inputmode="numeric" min="0" max="127" value="'+x.lo+'"></label><label class="grow small">Max<input class="inp" id="lxHi" type="number" inputmode="numeric" min="0" max="127" value="'+x.hi+'"></label></div></details>';
+    body.innerHTML=h; bind();
+  }
+  function setL(v){ v=lxAscii(v,31); if(!x.l||x.l===autoL){ x.l=v; autoL=v; } }
+  function bind(){
+    const q=s=>body.querySelector(s);
+    q('#lxG').onchange=e=>{ x.d=e.target.value||undefined; x.s=0; delete x.g; if(!x.d) x.ch=x.ch||1; else delete x.ch; if(x.d&&kind!=='fader') x.col=LX_DEVCOL[x.d]||x.col; other=false; if(x.d&&x.cc!=null&&!dev(x.d).ccs.some(c=>c.cc===x.cc)) other=true; draw(); };
+    if(q('#lxS')) q('#lxS').onchange=e=>{ x.s=+e.target.value; draw(); };
+    if(q('#lxC')) q('#lxC').onchange=e=>{ if(e.target.value==='g') return; delete x.g; x.ch=+e.target.value; };
+    if(q('#lxP')) q('#lxP').onchange=e=>{ const v=e.target.value; if(v==='other'){ other=true; draw(); setTimeout(()=>q('#lxN')&&q('#lxN').focus(),30); return; } if(!v) return;
+      const i=v.indexOf('|'); x.cc=+v.slice(0,i); x._p=v.slice(i+1); other=false; setL(x._p.replace(/^.*:\s*/,'').toUpperCase().slice(0,16)); draw(); };
+    if(q('#lxN')) q('#lxN').oninput=e=>{ const n=parseInt(e.target.value,10); x.cc=Number.isInteger(n)?n:null; };
+    q('#lxL').oninput=e=>{ x.l=lxAscii(e.target.value,31); autoL=null; };
+    body.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ x.beh=+b.dataset.b; draw(); });
+    body.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ x[b.dataset.k]=+b.dataset.v; draw(); });
+    q('#lxLo').oninput=e=>{ x.lo=clamp(parseInt(e.target.value,10)||0,0,127); };
+    q('#lxHi').oninput=e=>{ const n=parseInt(e.target.value,10); x.hi=Number.isInteger(n)?clamp(n,0,127):127; };
+  }
+  // Show the parameter name for a CC that is in the map.
+  if(x.d&&dev(x.d)&&x.cc!=null){ const hit=dev(x.d).ccs.find(c=>c.cc===x.cc); if(hit) x._p=hit.param; }
+  draw();
+  const clr=document.createElement('button'); clr.className='btn warn'; clr.textContent='Clear';
+  clr.onclick=()=>{ delete m.c[id]; save(); closeSheet(); renderLx(); };
+  const ok=document.createElement('button'); ok.className='btn pri'; ok.textContent='Done';
+  ok.onclick=()=>{
+    if(x.cc==null||!(x.cc>=0&&x.cc<=127)){ toastWarn('Choose a parameter or enter a CC number from 0 to 127.'); return; }
+    const o={l:lxAscii(x.l,31),cc:x.cc,col:kind==='fader'?0:x.col,on:kind==='button'?x.on:(m.c[id]&&m.c[id].on)||0,beh:kind==='button'?x.beh:(m.c[id]&&m.c[id].beh)||0,hi:x.hi,lo:x.lo};
+    if(x.d){ o.d=x.d; o.s=x.s||0; lxLast={d:x.d,s:o.s}; } else if(x.g){ o.g=1; o.gn=x.gn; } else o.ch=x.ch||1;
+    const prev=m.c[id]; if(prev&&prev.x&&prev.cc===o.cc&&prev.d===o.d&&prev.s===o.s) o.x=prev.x;
+    m.c[id]=lxNormMode({c:{[id]:o}}).c[id]; save(); closeSheet(); renderLx();
+  };
+  openSheet(had?(x.l||'Control'):'Set '+lxWhere(id).toLowerCase(),body,had?[clr,ok]:[ok]);
+}
+
 /* ================= WIRING ================= */
 function renderAll(){
   clearAnim();
   renderPatchbay(); renderScenes(); renderSession(); renderAudio(); renderWarnings(); renderRules(); renderSettings(); renderChecklist(); renderTemplate();
   if(sel) renderInspector();
-  const t=curTab(); if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear();
+  const t=curTab(); if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear(); if(t==='lx') renderLx();
 }
 function showTab(t){
-  if(!['patch','chan','cc','gear'].includes(t)) t='patch'; TAB=t;
+  if(!['patch','chan','cc','lx','gear'].includes(t)) t='patch'; TAB=t;
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   document.querySelectorAll('nav.tb button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  const ttl={patch:'Patch',chan:'Channels',cc:'CCs',gear:'Gear'}[t]; document.getElementById('lgTitle').textContent=ttl; document.getElementById('barTitle').textContent=ttl;
+  const ttl={patch:'Patch',chan:'Channels',cc:'CCs',lx:'LCXL',gear:'Gear'}[t]; document.getElementById('lgTitle').textContent=ttl; document.getElementById('barTitle').textContent=ttl;
   if(t!=='patch'){ select(null); }
-  if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear();
+  if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear(); if(t==='lx') renderLx();
   if(t==='patch') kick();
   window.scrollTo(0,0);
 }
