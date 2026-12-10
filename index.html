@@ -166,7 +166,12 @@ svg.focus .dim{opacity:.13}
 .prog i{display:block;height:100%;background:var(--tint);transition:width .3s}
 .bpm{display:flex;align-items:center;gap:6px}
 /* session summary rows */
-.sum{margin-top:12px}
+.sum:empty{display:none}
+.sum{background:var(--s1);border-radius:var(--r);padding:0 16px;margin-bottom:12px}
+.sum .sl:first-child{border-top:0}
+.ghr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.ghr .gh{margin:0 16px 0}
+.ghr .btn{margin-right:2px}
 .sl{display:grid;grid-template-columns:64px 1fr 12px;gap:10px;align-items:center;width:100%;min-height:var(--tap);padding:11px 0;border:0;border-top:.5px solid var(--sep);background:transparent;text-align:left;color:var(--tx);font:inherit;transition:background .15s}
 .sl::after{content:"";width:12px;height:12px;background:var(--mu2);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
 .sl:active{background:var(--s2)}
@@ -329,22 +334,8 @@ nav.tb button:active svg{opacity:.6}
 <h1 class="lt" id="lgTitle">Patch</h1>
 <!-- PATCH -->
 <section class="tab on" id="t-patch" role="tabpanel" aria-labelledby="tb-patch">
-  <h2 class="gh">Session</h2>
-  <div class="card ses" id="sesCard">
-    <div class="row"><select class="inp grow" id="scSel" aria-label="Scene"></select><span class="badge" id="scState"></span></div>
-    <div class="row" style="margin-top:8px"><button class="btn sm pri" id="scUpd" hidden>Update scene</button><button class="btn sm" id="scNew">Save as…</button><button class="btn sm" id="scRen" hidden>Edit</button><span class="grow"></span><button class="btn sm" id="scExp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M8 7.3l4-3.8 4 3.8M8.5 10.5H6.2v10h11.6v-10h-2.3"/></svg>H4 preset</button></div>
-    <p class="small muted" id="scHint" style="margin:8px 2px 0"></p>
-    <div class="sum" id="sesSum"></div>
-    <div class="row tp">
-      <div class="bpm">
-        <button class="btn icon" id="bpmDn" aria-label="Decrease BPM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
-        <output id="bpmOut" aria-live="off">128</output>
-        <button class="btn icon" id="bpmUp" aria-label="Increase BPM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-      </div>
-      <button class="btn pri" id="playBtn" aria-pressed="false" style="min-width:110px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.2v13.6L18.8 12z" fill="currentColor" stroke="none"/></svg>Start</button>
-    </div>
-    <p class="small muted" id="tpHint" style="margin:8px 2px 0"></p>
-  </div>
+  <div class="ghr"><h2 class="gh">Rig</h2><button class="btn sm" id="rigNew"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>New rig</button></div>
+  <div class="sum" id="sesSum"></div>
   <details class="acc sec" id="secMode"><summary>Mode<span class="sv" id="svMode"></span></summary><div class="acc-b">
     <div class="seg" role="group" aria-label="Session mode" id="objSeg">
       <button data-obj="jamming">Jam</button><button data-obj="recording">Record</button><button data-obj="hybrid">Hybrid</button><button data-obj="print">Print</button>
@@ -360,6 +351,22 @@ nav.tb button:active svg{opacity:.6}
     <div id="playsBox"></div>
   </div></details>
   <details class="acc sec" id="secAudio" hidden><summary>Audio: Mackie → UMC1820<span class="sv" id="svAudio"></span></summary><div class="acc-b" id="audioBody"></div></details>
+
+  <h2 class="gh">Scene</h2>
+  <details class="acc sec" id="secScene"><summary>Scene &amp; tempo<span class="sv" id="svScene"></span></summary><div class="acc-b ses" id="sesCard">
+    <div class="row"><select class="inp grow" id="scSel" aria-label="Scene"></select><span class="badge" id="scState"></span></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm pri" id="scUpd" hidden>Update scene</button><button class="btn sm" id="scNew">Save as…</button><button class="btn sm" id="scRen" hidden>Edit</button><span class="grow"></span><button class="btn sm" id="scExp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M8 7.3l4-3.8 4 3.8M8.5 10.5H6.2v10h11.6v-10h-2.3"/></svg>H4 preset</button></div>
+    <p class="small muted" id="scHint" style="margin:8px 2px 0"></p>
+    <div class="row tp">
+      <div class="bpm">
+        <button class="btn icon" id="bpmDn" aria-label="Decrease BPM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
+        <output id="bpmOut" aria-live="off">128</output>
+        <button class="btn icon" id="bpmUp" aria-label="Increase BPM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+      </div>
+      <button class="btn pri" id="playBtn" aria-pressed="false" style="min-width:110px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.2v13.6L18.8 12z" fill="currentColor" stroke="none"/></svg>Start</button>
+    </div>
+    <p class="small muted" id="tpHint" style="margin:8px 2px 0"></p>
+  </div></details>
 
   <h2 class="gh">Signal monitor</h2>
   <div class="card">
@@ -1152,16 +1159,11 @@ function renderSession(){
   }).join('');
   const off=state.devices.filter(d=>!isActive(d));
   const row=(go,k,v,cls)=>'<button class="sl'+(cls?' '+cls:'')+'" data-go="'+go+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></button>';
-  document.getElementById('sesSum').innerHTML=
-    row('secMode','Mode',esc(MODE_NAME[o])+'<small>'+esc(MODE_DEF[o])+'</small>')+
-    row('secClock','Clock',esc(clockLine(t))+' → all gear<small>'+esc(t.MDaw?'USB clock: convenient, more jitter than hardware.':(t.M?clockWhy(t.M):'Pick a clock master.'))+'</small>')+
-    row('secPlays','Plays',plays||'<small>No gear with a MIDI channel is active.</small>')+
-    (o==='print'&&t.audio?row('secAudio','Audio',t.audio.returns+' stem'+(t.audio.returns===1?'':'s')+' → UMC1820'+'<small>Mackie mix → DR-05X in the same pass.</small>'):'')+
-    row('secGear','Gear',act.length+' of '+state.devices.length+' in play'+(off.length?'<small>Off: '+esc(off.map(d=>d.short).join(', '))+'</small>':''))+
-    (errs?row('warnBox','Fix',errs+' problem'+(errs>1?'s':'')+' to fix<small>Tap to see the rig warnings.</small>','bad'):'');
+  document.getElementById('sesSum').innerHTML=errs?row('warnBox','Fix',errs+' problem'+(errs>1?'s':'')+' to fix<small>Tap to see the rig warnings.</small>','bad'):'';
   document.getElementById('tpHint').textContent=(t.MDaw?'Set '+S.bpm+' BPM in Ableton.':(t.M?'Set '+S.bpm+' BPM on the '+t.M.short+'.':''))+' Start runs the signal monitor; it doesn’t start your gear.';
   // section headers (current value, readable while collapsed)
   document.getElementById('svMode').textContent=MODE_NAME[o];
+  { const sc=curScene(); document.getElementById('svScene').textContent=(sc?sc.name:'Unsaved')+' · '+S.bpm+' BPM'; }
   document.getElementById('svGear').textContent=act.length+'/'+state.devices.length;
   document.getElementById('svClock').textContent=clockLine(t);
   document.getElementById('svPlays').textContent=t.players.map(p=>p.label).join(', ')||'none';
@@ -1634,7 +1636,7 @@ function renderScenes(){
   document.getElementById('scUpd').hidden=!dirty;
   document.getElementById('scRen').hidden=!sc;
   document.getElementById('scHint').innerHTML=dirty?'Changed since “'+esc(sc.name)+'” was saved. <b>Update scene</b> keeps the changes; <b>Save as…</b> makes a new one.':
-    'A scene stores everything below: mode, gear, clock, who plays whom, channels, tempo and the audio patch.'+(sc&&sc.slot?' Load its H4 preset into slot '+sc.slot+'; on stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools.':'');
+    'A scene stores the whole rig: mode, gear, clock, who plays whom, channels, tempo and the audio patch.'+(sc&&sc.slot?' Load its H4 preset into slot '+sc.slot+'; on stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools.':'');
 }
 function openSceneSheet(sc){
   const isNew=!sc, body=document.createElement('div');
@@ -1653,6 +1655,9 @@ function openSceneSheet(sc){
 }
 document.getElementById('scSel').onchange=e=>{ const sc=state.scenes.find(s=>s.id===e.target.value); state.session.sceneId=sc?sc.id:null; if(sc) applySceneData(sc); save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('scNew').onclick=()=>openSceneSheet(null);
+document.getElementById('rigNew').onclick=()=>ask('Start a new rig?','All gear switches off and the clock, players and patch cables reset, so you can build the routing from scratch. Your gear list, channels, saved scenes and tempo stay.'+(curScene()&&sceneDirty(curScene())?' Unsaved changes to “'+curScene().name+'” are lost.':''),'New rig',()=>{
+  const S=state.session; Object.assign(S,{activeIds:[],clockMaster:'auto',seqIds:null,plays:{},patchedCables:{},sceneId:null,audio:normAudio(null,new Set())});
+  save(); sel=null; renderAll(); renderInspector(); const g=document.getElementById('secGear'); g.open=true; g.scrollIntoView({block:'start'}); toastInfo('New rig: switch on the gear you’re using.'); });
 document.getElementById('scRen').onclick=()=>{ const sc=curScene(); if(sc) openSceneSheet(sc); };
 document.getElementById('scUpd').onclick=()=>{ const sc=curScene(); if(!sc) return; Object.assign(sc,normScene(Object.assign(snapshotRig(),{id:sc.id,name:sc.name,slot:sc.slot}),state.devices)); save(); renderScenes(); renderSession(); toastInfo('“'+sc.name+'” updated.'); };
 document.getElementById('scExp').onclick=()=>{ const sc=curScene(); exportPresets([{name:sc?sc.name:'RIG '+MODE_CHIP[state.session.objective],topo}]); };
