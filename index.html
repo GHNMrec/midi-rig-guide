@@ -160,6 +160,15 @@ details.sec>summary .sv{margin-left:auto;margin-right:8px;font:500 12px var(--mo
 .pr h4 .pc{font:600 12px var(--mono);color:var(--din)}
 .pill[disabled]{opacity:.75;cursor:default}
 .badge.ed{color:#FDE68A;border-color:#78350F}
+.ar{padding:12px 0 10px;border-top:1px solid var(--bd)}
+.ar .an b{font-size:15px;font-weight:600}
+.ar .an small{display:block;color:var(--mu);font-size:13px;line-height:1.4;margin-top:2px}
+.ag{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;margin-top:8px}
+.ag span{display:block;font:600 11px var(--mono);color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:0 2px 4px}
+.ag .inp{padding-left:10px}
+.ag .inp:disabled{opacity:.6}
+.steps{margin:4px 0 0;padding-left:22px}
+.steps li{font-size:14px;line-height:1.45;margin-bottom:8px}
 .bpm output{font:700 22px/1 var(--mono);min-width:64px;text-align:center}
 .result{font-size:13px;color:var(--mu);margin-top:8px;min-height:1.4em}
 /* channels */
@@ -243,7 +252,7 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
   </div>
   <details class="acc sec" id="secMode"><summary>Mode<span class="sv" id="svMode"></span></summary><div class="acc-b">
     <div class="seg" role="group" aria-label="Session mode" id="objSeg">
-      <button data-obj="jamming">Jam</button><button data-obj="recording">Record</button><button data-obj="hybrid">Hybrid</button>
+      <button data-obj="jamming">Jam</button><button data-obj="recording">Record</button><button data-obj="hybrid">Hybrid</button><button data-obj="print">Print</button>
     </div>
     <p class="small" id="objDesc" style="margin:10px 2px 4px"></p>
     <p class="small muted" id="objNow" style="margin:0 2px"></p>
@@ -255,6 +264,7 @@ nav.tb button[aria-selected=true] svg{color:var(--din)}
     <div class="pills" role="group" aria-label="Players" id="seqPills" style="flex-wrap:wrap"></div>
     <div id="playsBox"></div>
   </div></details>
+  <details class="acc sec" id="secAudio" hidden><summary>Audio: Mackie → UMC1820<span class="sv" id="svAudio"></span></summary><div class="acc-b" id="audioBody"></div></details>
 
   <div class="card">
     <h2>Signal Monitor</h2>
@@ -363,6 +373,11 @@ const KEY = 'midi_rig_guide_v2', REV = 5;
 const ROLES = ['clock','router','splitter','interface','groovebox','drum','synth'];
 const LEGACY_ROLE = {clock_master:'clock',drum_machine:'drum',midi_router:'router',midi_splitter:'splitter',audio_interface:'interface'};
 const LEGACY_OBJ = {dawless_jam:'jamming',ableton_rec:'recording',hybrid_live:'hybrid'};
+const MODES = ['jamming','recording','hybrid','print'];
+const MODE_CHIP = {jamming:'JAM',recording:'REC',hybrid:'HYBRID',print:'PRINT'};
+// Audio outputs of the default gear (check against the unit; editable in Gear).
+const AUDIO_DEF = {syntakt:['L','R'],rd9:['Mix'],opsix_mk2:['L','R'],typhon:['Out'],sy01:['Out']};
+const outsOf = d => Array.isArray(d.audioOuts)?d.audioOuts:(AUDIO_DEF[d.id]||(['router','splitter','interface','clock'].includes(d.role)?[]:['Out']));
 const syCC = s => (CCS[s]||[]).map(r=>({cc:r.cc,param:r.param,notes:r.notes,sec:r.sec}));
 function DEFAULTS(){ return [
   {id:'nome_ii',name:"Sim'n'Tonic Nome II",short:'Nome II',role:'clock',dinIn:0,dinOut:2,dinThru:0,usb:true,channelMode:'none',channels:[],
@@ -407,12 +422,22 @@ function normDev(d){
   d.channels=(Array.isArray(d.channels)?d.channels:[]).map((s,i)=>({label:String(s&&s.label||('Slot '+(i+1))),ch:normCh(s&&s.ch)}));
   if(d.channelMode==='none') d.channels=[];
   d.gotcha=String(d.gotcha||'');
+  if(typeof d.audioOuts==='string') d.audioOuts=d.audioOuts.split(',');
+  if(Array.isArray(d.audioOuts)) d.audioOuts=[...new Set(d.audioOuts.map(x=>String(x).trim().slice(0,12)).filter(Boolean))].slice(0,16);
   d.ccs=(Array.isArray(d.ccs)?d.ccs:[]).filter(c=>c&&Number.isInteger(+c.cc)).map(c=>({cc:+c.cc,param:String(c.param||''),notes:String(c.notes||''),sec:c.sec?String(c.sec):undefined}));
   return d;
 }
-function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null,plays:{}},devices:devs,scenes:[]}; }
+function fresh(){ const devs=DEFAULTS(); return {version:2,rev:REV,session:{objective:'jamming',activeIds:devs.map(d=>d.id),patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null,plays:{},audio:normAudio(null,new Set())},devices:devs,scenes:[]}; }
 // plays: {receiverId: [playerId…]} — which note sources a receiver hears. A missing key means every player.
 function normPlays(pl,ids){ const out={}; if(pl&&typeof pl==='object') Object.entries(pl).forEach(([id,arr])=>{ if(ids.has(id)&&Array.isArray(arr)) out[id]=[...new Set(arr.filter(x=>x==='daw'||ids.has(x)))]; }); return out; }
+// audio: {mixCh, mixAux, mix:{outKey:ch}, umc:{outKey:input}, ret:{outKey:'ins'|'auxN'|'mix'}}; outKey = devId+':'+label
+function normAudio(a,ids){ a=a&&typeof a==='object'?a:{}; const ok=k=>ids.has(String(k).split(':')[0]);
+  const pick=(o,f)=>{ const r={}; if(o&&typeof o==='object') Object.entries(o).forEach(([k,v])=>{ if(ok(k)){ const x=f(v); if(x!=null) r[k]=x; } }); return r; };
+  const int=(lo,hi)=>v=>{ v=+v; return Number.isInteger(v)&&v>=lo&&v<=hi?v:null; };
+  return {mixCh:[8,12,16,24,32].includes(+a.mixCh)?+a.mixCh:16, mixAux:a.mixAux==null?6:clamp(parseInt(a.mixAux,10)||0,0,8),
+    mix:pick(a.mix,int(1,32)), umc:pick(a.umc,int(1,8)), ret:pick(a.ret,v=>/^(ins|mix|aux[1-8])$/.test(v)?v:null)};
+}
+const audioKey=a=>{ a=normAudio(a,{has:()=>true}); const so=o=>Object.keys(o).sort().map(k=>[k,o[k]]); return [a.mixCh,a.mixAux,so(a.mix),so(a.umc),so(a.ret)]; };
 function normScene(sc,devices){
   if(!sc||typeof sc!=='object') return null;
   const ids=new Set(devices.map(d=>d.id)), chans={};
@@ -421,13 +446,14 @@ function normScene(sc,devices){
     id:String(sc.id||('sc_'+Math.random().toString(36).slice(2,8))),
     name:String(sc.name||'Scene').slice(0,40),
     slot:[1,2,3,4].includes(+sc.slot)?+sc.slot:null,
-    objective:['jamming','recording','hybrid'].includes(sc.objective)?sc.objective:'jamming',
+    objective:MODES.includes(sc.objective)?sc.objective:'jamming',
     clockMaster:typeof sc.clockMaster==='string'?sc.clockMaster:'auto',
     seqIds:Array.isArray(sc.seqIds)?sc.seqIds.filter(id=>ids.has(id)):null,
     activeIds:(Array.isArray(sc.activeIds)?sc.activeIds:[]).filter(id=>ids.has(id)),
     bpm:clamp(+sc.bpm||128,30,400),
     channels:chans,
-    plays:normPlays(sc.plays,ids)
+    plays:normPlays(sc.plays,ids),
+    audio:normAudio(sc.audio,ids)
   };
 }
 function loadState(obj){
@@ -436,7 +462,7 @@ function loadState(obj){
   if(!s||!Array.isArray(s.devices)) return fresh();
   s.session=Object.assign({objective:'jamming',activeIds:[],patchedCables:{},bpm:128,anim:null,tnCh:9,tnSrc:'',clockMaster:'auto',seqIds:null,sceneId:null},s.session||{});
   s.session.objective=LEGACY_OBJ[s.session.objective]||s.session.objective;
-  if(!['jamming','recording','hybrid'].includes(s.session.objective)) s.session.objective='jamming';
+  if(!MODES.includes(s.session.objective)) s.session.objective='jamming';
   s.devices=s.devices.map(normDev);
   if((s.rev||0)<REV){
     // v4 migration: correct verified port specs and gotchas on default gear, keep user channel assignments
@@ -452,6 +478,7 @@ function loadState(obj){
   }
   s.session.activeIds=(s.session.activeIds||[]).filter(id=>s.devices.some(d=>d.id===id));
   s.session.plays=normPlays(s.session.plays,new Set(s.devices.map(d=>d.id)));
+  s.session.audio=normAudio(s.session.audio,new Set(s.devices.map(d=>d.id)));
   if(typeof s.session.patchedCables!=='object'||!s.session.patchedCables) s.session.patchedCables={};
   s.session.bpm=clamp(+s.session.bpm||128,30,400);
   s.scenes=(Array.isArray(s.scenes)?s.scenes:[]).map(sc=>normScene(sc,s.devices)).filter(Boolean);
@@ -490,10 +517,34 @@ function autoSeqs(){ return state.session.objective==='recording'?[]:activeDevs(
 function resolveMaster(){
   const S=state.session, act=activeDevs(), daw=S.objective!=='jamming', p=S.clockMaster;
   if(p==='daw'&&daw) return {M:null,MDaw:true,auto:false};
-  if(p&&p!=='auto'&&p!=='daw'){ const d=dev(p); if(d&&isActive(d)&&canMaster(d)) return {M:d,MDaw:false,auto:false}; }
+  if(p&&p!=='auto'&&p!=='daw'){ const d=dev(p); if(d&&isActive(d)&&canMaster(d)&&(S.objective!=='print'||d.role==='clock')) return {M:d,MDaw:false,auto:false}; }
   const c=act.find(d=>d.role==='clock'&&canMaster(d)); if(c) return {M:c,MDaw:false,auto:true};
   if(daw) return {M:null,MDaw:true,auto:true};
   return {M:act.find(d=>d.role==='groovebox'&&canMaster(d))||act.find(canMaster)||null,MDaw:false,auto:true};
+}
+function audioPlan(){
+  const A=normAudio(state.session.audio,{has:()=>true}), rows=[], warn=[];
+  activeDevs().forEach(d=>{ const o=outsOf(d); o.forEach(l=>rows.push({key:d.id+':'+l,d,l,stereo:o.length===2&&o.every(x=>/^[LR]$/i.test(x))})); });
+  const usedM=new Set(), usedU=new Set();
+  rows.forEach(r=>{ r.ret=A.ret[r.key]||'ins'; const m=A.mix[r.key]; if(m&&m<=A.mixCh) r.mix=m; const u=A.umc[r.key]; if(u&&r.ret!=='mix') r.umc=u; });
+  rows.forEach(r=>{ if(r.mix) usedM.add(r.mix); if(r.umc) usedU.add(r.umc); });
+  let nm=1, nu=1;
+  rows.forEach(r=>{ if(!r.mix){ while(usedM.has(nm)) nm++; if(nm<=A.mixCh){ r.mix=nm; usedM.add(nm); } } });
+  // stereo pairs first, on odd/even inputs (Ableton's stereo input pairs are 1/2, 3/4…), then mono outputs fill the gaps
+  rows.filter(r=>r.stereo&&/^L$/i.test(r.l)).forEach(L=>{ const R=rows.find(x=>x.d===L.d&&x!==L); if(!R||L.ret==='mix'||R.ret==='mix'||L.umc||R.umc) return;
+    for(let i=1;i<8;i+=2) if(!usedU.has(i)&&!usedU.has(i+1)){ L.umc=i; R.umc=i+1; usedU.add(i); usedU.add(i+1); break; } });
+  rows.forEach(r=>{ if(r.ret!=='mix'&&!r.umc){ while(usedU.has(nu)) nu++; if(nu<=8){ r.umc=nu; usedU.add(nu); } } });
+  rows.forEach(r=>{ const pair=r.stereo&&rows.filter(x=>x.d===r.d&&x.ret!=='mix'&&x.umc), lr=pair&&pair.length===2&&pair.sort((a,b)=>a.umc-b.umc);
+    r.track=lr&&lr[1].umc===lr[0].umc+1&&lr[0].umc%2===1?r.d.short+' (stereo, UMC '+lr[0].umc+'/'+lr[1].umc+')':r.d.short+(r.stereo?' '+r.l:'')+(r.umc?' (UMC '+r.umc+')':''); });
+  const ret=rows.filter(r=>r.ret!=='mix'), nm1=r=>esc(r.d.short+' '+r.l);
+  if(ret.length>8) warn.push({t:'e',m:ret.length+' outputs return to the UMC1820, but it has 8 analog inputs. Set '+(ret.length-8)+' to <b>Mix only</b> (heard on the DR-05X print, no stem).'});
+  if(rows.some(r=>!r.mix)) warn.push({t:'e',m:'More instrument outputs ('+rows.length+') than Mackie channels ('+A.mixCh+').'});
+  const dup=(f,what)=>{ const seen=new Map(); rows.forEach(r=>{ if(r[f]&&(f!=='umc'||r.ret!=='mix')){ if(seen.has(r[f])) warn.push({t:'e',m:nm1(seen.get(r[f]))+' and '+nm1(r)+' are both on '+what+' '+r[f]+'.'}); else seen.set(r[f],r); } }); };
+  dup('mix','Mackie channel'); dup('umc','UMC input');
+  const aux=new Map(); rows.filter(r=>/^aux/.test(r.ret)).forEach(r=>{ const n=+r.ret.slice(3);
+    if(n>A.mixAux) warn.push({t:'e',m:nm1(r)+' uses Aux '+n+', but the mixer is set to '+A.mixAux+' aux sends.'});
+    if(aux.has(n)) warn.push({t:'i',m:nm1(aux.get(n))+' and '+nm1(r)+' share Aux '+n+', so they come back summed on one UMC input.'}); else aux.set(n,r); });
+  return {rows,warn,returns:ret.length,mixCh:A.mixCh,mixAux:A.mixAux};
 }
 function computeTopology(){
   const S=state.session, mode=S.objective, act=activeDevs();
@@ -632,7 +683,8 @@ function computeTopology(){
   const blocked=inputs.filter(i=>!i.clk&&i.owner!=='daw');
   if(blocked.length) warn.push({t:'i',m:'HxMIDI Tools: filter Clock, Start, Stop and SPP on '+blocked.map(i=>'<b>'+i.port.toUpperCase().replace('IN','IN ')+'</b> ('+esc(dev(i.owner).short)+')').join(', ')+'. Clock and Start/Stop are System Real-Time messages with no channel, so channel filters never block them. (HxMIDI Tools won’t set a Continue filter; keep Transport Send off on clock slaves.)'});
   if(!warn.some(w=>w.t==='e')) warn.unshift({t:'ok',m:'Routing resolves: '+(M?esc(M.short):'Ableton')+' is master, '+receivers.length+' receivers reached, no channel collisions.'});
-  return {mode,daw,clock,M,MDaw,router,splitter,iface,seqs,inputs,direct,nodes,edges,warn,shortage,receivers,coll,collDev,dedicated,toSplit,players,heard};
+  const audio=daw?audioPlan():null; if(audio) warn.push(...audio.warn);
+  return {mode,daw,clock,M,MDaw,router,splitter,iface,seqs,inputs,direct,nodes,edges,warn,shortage,receivers,coll,collDev,dedicated,toSplit,players,heard,audio};
 }
 
 /* ================= LAYOUT + SVG ================= */
@@ -915,18 +967,46 @@ function renderChecklist(){
   document.querySelectorAll('#cabList [data-pk]').forEach(b=>b.onclick=()=>{ togglePatched(b.dataset.pk); if(sel&&sel.key===b.dataset.pk) renderInspector(); });
   document.querySelectorAll('#cabList [data-goedge]').forEach(b=>b.onclick=()=>{ select({type:'edge',key:b.dataset.goedge}); document.getElementById('bay').scrollIntoView({behavior:animMode()==='full'?'smooth':'auto',block:'start'}); });
 }
-const MODE_NAME={jamming:'Jam',recording:'Record',hybrid:'Hybrid'};
-const MODE_DEF={jamming:'No computer. Hardware clock and hardware sequencers.',recording:'Ableton leads the tempo and records.',hybrid:'Ableton records and adds clips; the hardware still sequences live.'};
+const MODE_NAME={jamming:'Jam',recording:'Record',hybrid:'Hybrid',print:'Print'};
+const MODE_DEF={jamming:'No computer. Hardware clock and hardware sequencers.',recording:'Ableton leads the tempo and records.',hybrid:'Ableton records and adds clips; the hardware still sequences live.',print:'Ableton plays the arrangement through your hardware. The Mackie adds the colour; stems go back into Ableton and the mix goes to the DR-05X.'};
 const pname=p=>p==='daw'?'Ableton':(dev(p)?dev(p).short:p);
 function clockLine(t){ if(t.MDaw) return 'Ableton (over USB)'; if(!t.M) return 'None'; return (t.clock&&t.daw&&t.clock.usb?'Ableton → ':'')+t.M.short; }
 function clockWhy(d){ return d.role==='clock'?'Dedicated clock: the steadiest timing.':'Its own tempo, sent from its DIN OUT.'; }
 const SEC_KEY='midi_rig_guide_secs';
+function renderAudio(){
+  const box=document.getElementById('secAudio'), ap=topo.audio, o=state.session.objective; box.hidden=!ap; if(!ap) return;
+  document.getElementById('svAudio').textContent=ap.returns+' stem'+(ap.returns===1?'':'s');
+  const opt=(v,l,cur)=>'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+l+'</option>';
+  const rng=(n,f)=>Array.from({length:n},(_,i)=>f(i+1)).join('');
+  const rows=ap.rows.map(r=>{ const pan=r.stereo?(/^L$/i.test(r.l)?' · pan hard left':' · pan hard right'):'';
+    return '<div class="ar"><div class="an"><b>'+esc(r.d.short+' '+r.l)+'</b><small>'+(r.ret==='mix'?'Mix only: on the DR-05X print, no stem':'Ableton track: '+esc(r.track))+esc(pan)+'</small></div><div class="ag">'+
+      '<label><span>Mackie ch</span><select class="inp" data-am="'+esc(r.key)+'">'+(r.mix?'':opt('','—',''))+rng(ap.mixCh,n=>opt(n,n,r.mix))+'</select></label>'+
+      '<label><span>Return</span><select class="inp" data-ar="'+esc(r.key)+'">'+opt('ins','Insert',r.ret)+rng(ap.mixAux,n=>opt('aux'+n,'Aux '+n,r.ret))+opt('mix','Mix only',r.ret)+'</select></label>'+
+      '<label><span>UMC in</span><select class="inp" data-au="'+esc(r.key)+'"'+(r.ret==='mix'?' disabled':'')+'>'+(r.umc?'':opt('','—',''))+rng(8,n=>opt(n,n,r.umc))+'</select></label></div></div>'; }).join('');
+  const steps=['In Ableton, put an <b>External Instrument</b> on each MIDI track: MIDI To = the port that reaches that synth (see Who plays whom), Audio From = its UMC input below.',
+    'Measure the <b>Hardware Latency</b> once: record a short hit through the chain, see how late it lands against the grid, and enter that in each External Instrument.',
+    'Set <b>Monitor to Off</b> on the tracks you record. You listen through the Mackie; Ableton monitoring would double it.',
+    'Start from the <b>top of a bar</b>, ideally bar 1. Hardware patterns restart on Start and won’t follow a jump mid-song.',
+    'For colour, push the <b>Mackie gain trim</b> until it starts to drive, then set the UMC1820 gain so its clip light stays off.',
+    'Arm the <b>DR-05X</b> first, then press Play in Ableton. Play one sharp hit at the top so you can line the DR-05X file up with the stems later.'];
+  document.getElementById('audioBody').innerHTML=
+    '<p class="small muted" style="margin:0 2px 10px">Each instrument output goes into its own Mackie channel, then back to a UMC1820 input. Outputs are a starting point: check them against your unit and edit them in Gear.</p>'+
+    '<dl class="kv small"><dt>Insert</dt><dd>Direct out from the channel insert jack: a TRS plug pushed in to the first click. Carries the preamp drive, before the EQ and fader. One cable per channel.</dd>'+
+    '<dt>Aux</dt><dd>An aux send, set post-fader: carries the EQ and fader too, but there are only '+ap.mixAux+' of them.</dd><dt>Mix only</dt><dd>Heard on the stereo mix and the DR-05X, not recorded as a stem.</dd></dl>'+
+    '<div class="row" style="margin:10px 0 4px"><label class="grow small" style="color:var(--mu)">Mackie channels <select class="inp" data-acfg="mixCh" style="margin-top:4px">'+[8,12,16,24,32].map(n=>opt(n,n,ap.mixCh)).join('')+'</select></label><label class="grow small" style="color:var(--mu)">Aux sends <select class="inp" data-acfg="mixAux" style="margin-top:4px">'+rng(9,n=>opt(n-1,n-1,ap.mixAux))+'</select></label></div>'+
+    (rows||'<p class="small muted">No active gear has audio outputs.</p>')+
+    '<div class="row" style="margin-top:10px"><button class="btn sm" id="audReset">Auto-assign again</button></div>'+
+    '<div class="pr"><h4>Stereo mix → DR-05X</h4><p class="small" style="margin:0 2px">Mackie <b>Tape Out</b> (RCA) → DR-05X <b>EXT IN</b> (3.5 mm stereo). Set the DR-05X input to line level, not mic, and keep its level below clipping. Ableton still records the stems through the UMC1820 in the same pass.</p></div>'+
+    (o==='print'?'<div class="pr"><h4>Print checklist</h4><ol class="steps">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>':
+      '<p class="small muted" style="margin:12px 2px 0">Set Ableton’s Monitor to Off on the tracks you record from the Mackie, so you don’t hear them twice.</p>');
+}
+
 function renderSession(){
   const t=topo, S=state.session, o=S.objective, act=activeDevs(), rm=resolveMaster();
   // mode
   document.querySelectorAll('#objSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.obj===o));
   document.getElementById('objDesc').textContent=MODE_DEF[o];
-  document.getElementById('objNow').textContent='With this gear: clock from '+clockLine(t)+'; '+(t.players.length?'notes from '+t.players.map(p=>p.label).join(', ')+'.':'no player sends notes, so synths only get clock.');
+  document.getElementById('objNow').textContent='With this gear: clock from '+clockLine(t)+'; '+(t.players.length?'notes from '+t.players.map(p=>p.label).join(', ')+'.':'no player sends notes, so synths only get clock.')+(o==='print'?' Start Ableton from the top of a bar: hardware patterns restart on Start and won’t follow a jump mid-song.':'');
   // summary
   const errs=t.warn.filter(w=>w.t==='e').length;
   const plays=act.filter(d=>d.channelMode!=='none'&&!INFRA.includes(d.role)).map(d=>{
@@ -940,6 +1020,7 @@ function renderSession(){
     row('secMode','Mode',esc(MODE_NAME[o])+'<small>'+esc(MODE_DEF[o])+'</small>')+
     row('secClock','Clock',esc(clockLine(t))+' → all gear<small>'+esc(t.MDaw?'USB clock: convenient, more jitter than hardware.':(t.M?clockWhy(t.M):'Pick a clock master.'))+'</small>')+
     row('secPlays','Plays',plays||'<small>No gear with a MIDI channel is active.</small>')+
+    (o==='print'&&t.audio?row('secAudio','Audio',t.audio.returns+' stem'+(t.audio.returns===1?'':'s')+' → UMC1820'+'<small>Mackie mix → DR-05X in the same pass.</small>'):'')+
     row('secGear','Gear',act.length+' of '+state.devices.length+' in play'+(off.length?'<small>Off: '+esc(off.map(d=>d.short).join(', '))+'</small>':''))+
     (errs?row('warnBox','Fix',errs+' problem'+(errs>1?'s':'')+' to fix<small>Tap to see the rig warnings.</small>','bad'):'');
   document.getElementById('tpHint').textContent=(t.MDaw?'Set '+S.bpm+' BPM in Ableton.':(t.M?'Set '+S.bpm+' BPM on the '+t.M.short+'.':''))+' Start runs the signal monitor; it doesn’t start your gear.';
@@ -956,7 +1037,7 @@ function renderSession(){
   const cur=rm.auto?'auto':(rm.MDaw?'daw':rm.M.id);
   const opt=(v,name,why)=>'<label class="rad"><input type="radio" name="clk" value="'+esc(v)+'"'+(cur===v?' checked':'')+'><span><b>'+name+'</b><small>'+why+'</small></span></label>';
   document.getElementById('clkList').innerHTML=opt('auto','Auto','Suggested for this gear: '+esc(auto0)+'.')+
-    act.filter(canMaster).map(d=>opt(d.id,esc(d.short),esc(clockWhy(d)))).join('')+
+    act.filter(d=>canMaster(d)&&(o!=='print'||d.role==='clock')).map(d=>opt(d.id,esc(d.short),esc(o==='print'?'Ableton drives it over USB; it sends clock to the gear.':clockWhy(d)))).join('')+
     (o!=='jamming'?opt('daw','Ableton','Clock over USB: convenient, more jitter than hardware.'):'');
   // players + who plays whom
   const sq=t.seqs.map(d=>d.id);
@@ -972,7 +1053,7 @@ function renderSession(){
         '<button class="pill" data-pr="'+esc(r.id)+'" data-pp="'+esc(p.id)+'" aria-pressed="'+(!ex||P[r.id].includes(p.id))+'">'+esc(p.label)+'</button>').join('');
       return '<div class="pr"><h4>'+esc(r.short)+' <span class="pc">ch '+esc(fmtCh(chansOf(r)))+'</span></h4><div class="row">'+chips+'</div></div>';
     }).join('');
-  document.getElementById('modeChip').textContent={jamming:'JAM',recording:'REC',hybrid:'HYBRID'}[o];
+  document.getElementById('modeChip').textContent=MODE_CHIP[o];
   document.getElementById('bpmOut').textContent=state.session.bpm;
   document.querySelectorAll('#animSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.anim===animMode()));
   const srcs=noteSources();
@@ -1234,6 +1315,7 @@ function openEditor(id){
     '<label class="fld"><span>USB host ports (USB-MIDI devices it can drive; 0 = none)</span><select class="inp" data-f="usbHost">'+[0,1,2,3,4,5,6,7,8].map(n=>'<option'+(d.usbHost===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
     '<label class="fld"><span>Channel mode</span><select class="inp" data-f="channelMode">'+['single','multi','none'].map(r=>'<option'+(d.channelMode===r?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
     '<div id="slotBox"><div class="small muted" style="margin-bottom:6px;font-weight:600">Channel slots</div><div id="slots">'+slots()+'</div><button class="btn sm" id="addSlot" style="margin-bottom:12px">+ Slot</button></div>'+
+    '<label class="fld"><span>Audio outputs, comma-separated (e.g. L, R). Empty = no audio.</span><input class="inp" data-f="audioOuts" value="'+esc(outsOf(d).join(', '))+'"></label>'+
     '<label class="fld"><span>Hardware gotcha</span><textarea class="inp" data-f="gotcha" style="font-family:inherit;min-height:90px">'+esc(d.gotcha)+'</textarea></label>'+
     (isNew?'':'<button class="btn warn" id="delDev" style="width:100%">Delete device</button>');
   const ok=document.createElement('button'); ok.className='btn pri'; ok.textContent=isNew?'Add':'Save';
@@ -1393,15 +1475,15 @@ const curScene=()=>state.scenes.find(s=>s.id===state.session.sceneId)||null;
 function snapshotRig(){
   const S=state.session, ch={};
   state.devices.forEach(d=>{ if(d.channels.length) ch[d.id]=d.channels.map(s=>s.ch); });
-  return {objective:S.objective,clockMaster:S.clockMaster,seqIds:Array.isArray(S.seqIds)?S.seqIds.slice():null,activeIds:S.activeIds.slice(),bpm:S.bpm,channels:ch,plays:JSON.parse(JSON.stringify(S.plays||{}))};
+  return {objective:S.objective,clockMaster:S.clockMaster,seqIds:Array.isArray(S.seqIds)?S.seqIds.slice():null,activeIds:S.activeIds.slice(),bpm:S.bpm,channels:ch,plays:JSON.parse(JSON.stringify(S.plays||{})),audio:JSON.parse(JSON.stringify(S.audio||{}))};
 }
 function applySceneData(sc){
   const S=state.session;
   S.objective=sc.objective; S.clockMaster=sc.clockMaster; S.seqIds=Array.isArray(sc.seqIds)?sc.seqIds.slice():null;
-  S.activeIds=sc.activeIds.filter(id=>dev(id)); S.bpm=sc.bpm; S.plays=JSON.parse(JSON.stringify(sc.plays||{}));
+  S.activeIds=sc.activeIds.filter(id=>dev(id)); S.bpm=sc.bpm; S.plays=JSON.parse(JSON.stringify(sc.plays||{})); S.audio=normAudio(sc.audio,new Set(state.devices.map(d=>d.id)));
   Object.entries(sc.channels||{}).forEach(([id,arr])=>{ const d=dev(id); if(d) arr.forEach((c,i)=>{ if(d.channels[i]) d.channels[i].ch=c; }); });
 }
-const sceneKey=sc=>JSON.stringify([sc.objective,sc.clockMaster,sc.seqIds,[...sc.activeIds].sort(),sc.bpm,Object.keys(sc.channels).sort().map(k=>[k,sc.channels[k]]),Object.keys(sc.plays||{}).sort().map(k=>[k,[...sc.plays[k]].sort()])]);
+const sceneKey=sc=>JSON.stringify([sc.objective,sc.clockMaster,sc.seqIds,[...sc.activeIds].sort(),sc.bpm,Object.keys(sc.channels).sort().map(k=>[k,sc.channels[k]]),Object.keys(sc.plays||{}).sort().map(k=>[k,[...sc.plays[k]].sort()]),audioKey(sc.audio)]);
 const sceneDirty=sc=>sceneKey(snapshotRig())!==sceneKey(sc);
 function topoForScene(sc){ const snap=snapshotRig(); applySceneData(sc); const t=computeTopology(); applySceneData(snap); return t; }
 function renderScenes(){
@@ -1413,7 +1495,7 @@ function renderScenes(){
   document.getElementById('scUpd').hidden=!dirty;
   document.getElementById('scRen').hidden=!sc;
   document.getElementById('scHint').innerHTML=dirty?'Changed since “'+esc(sc.name)+'” was saved. <b>Update scene</b> keeps the changes; <b>Save as…</b> makes a new one.':
-    'A scene stores everything below: mode, gear, clock, who plays whom, channels and tempo.'+(sc&&sc.slot?' Load its H4 preset into slot '+sc.slot+'; on stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools.':'');
+    'A scene stores everything below: mode, gear, clock, who plays whom, channels, tempo and the audio patch.'+(sc&&sc.slot?' Load its H4 preset into slot '+sc.slot+'; on stage, switch slots with the H4 button (LED flashes '+sc.slot+'×) or the MIDI message set in HxMIDI Tools.':'');
 }
 function openSceneSheet(sc){
   const isNew=!sc, body=document.createElement('div');
@@ -1434,14 +1516,15 @@ document.getElementById('scSel').onchange=e=>{ const sc=state.scenes.find(s=>s.i
 document.getElementById('scNew').onclick=()=>openSceneSheet(null);
 document.getElementById('scRen').onclick=()=>{ const sc=curScene(); if(sc) openSceneSheet(sc); };
 document.getElementById('scUpd').onclick=()=>{ const sc=curScene(); if(!sc) return; Object.assign(sc,normScene(Object.assign(snapshotRig(),{id:sc.id,name:sc.name,slot:sc.slot}),state.devices)); save(); renderScenes(); renderSession(); toastInfo('“'+sc.name+'” updated.'); };
-document.getElementById('scExp').onclick=()=>{ const sc=curScene(); exportPresets([{name:sc?sc.name:'RIG '+({jamming:'JAM',recording:'REC',hybrid:'HYBRID'}[state.session.objective]),topo}]); };
+document.getElementById('scExp').onclick=()=>{ const sc=curScene(); exportPresets([{name:sc?sc.name:'RIG '+MODE_CHIP[state.session.objective],topo}]); };
 function pruneDevice(id){
   const S=state.session;
   Object.keys(S.patchedCables).forEach(k=>{ if(k.split(/[.>]/).includes(id)) delete S.patchedCables[k]; });
   if(S.tnSrc===id) S.tnSrc=''; if(S.clockMaster===id) S.clockMaster='auto'; if(Array.isArray(S.seqIds)) S.seqIds=S.seqIds.filter(x=>x!==id);
   const dropPlay=pl=>{ if(!pl) return; delete pl[id]; Object.keys(pl).forEach(k=>pl[k]=pl[k].filter(x=>x!==id)); };
-  dropPlay(S.plays);
-  state.scenes.forEach(sc=>{ dropPlay(sc.plays); sc.activeIds=sc.activeIds.filter(x=>x!==id); if(sc.seqIds) sc.seqIds=sc.seqIds.filter(x=>x!==id); delete sc.channels[id]; if(sc.clockMaster===id) sc.clockMaster='auto'; });
+  const dropAud=a=>{ if(a) ['mix','umc','ret'].forEach(f=>a[f]&&Object.keys(a[f]).forEach(k=>{ if(k.split(':')[0]===id) delete a[f][k]; })); };
+  dropPlay(S.plays); dropAud(S.audio);
+  state.scenes.forEach(sc=>{ dropPlay(sc.plays); dropAud(sc.audio); sc.activeIds=sc.activeIds.filter(x=>x!==id); if(sc.seqIds) sc.seqIds=sc.seqIds.filter(x=>x!==id); delete sc.channels[id]; if(sc.clockMaster===id) sc.clockMaster='auto'; });
   if(ccDev===id) ccDev='all';
 }
 
@@ -1471,7 +1554,7 @@ const toastInfo=m=>toast(m,'i'), toastWarn=m=>toast(m,'w');
 /* ================= WIRING ================= */
 function renderAll(){
   clearAnim();
-  renderPatchbay(); renderScenes(); renderSession(); renderWarnings(); renderRules(); renderSettings(); renderChecklist(); renderTemplate();
+  renderPatchbay(); renderScenes(); renderSession(); renderAudio(); renderWarnings(); renderRules(); renderSettings(); renderChecklist(); renderTemplate();
   if(sel) renderInspector();
   const t=curTab(); if(t==='chan') renderChannels(); if(t==='cc') renderCCs(); if(t==='gear') renderGear();
 }
@@ -1508,6 +1591,16 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) kick(); 
   if(want()) hold(true,true);
 })();
 document.getElementById('objSeg').onclick=e=>{ const b=e.target.closest('[data-obj]'); if(!b) return; state.session.objective=b.dataset.obj; state.session.seqIds=null; if(state.session.clockMaster==='daw'&&b.dataset.obj==='jamming') state.session.clockMaster='auto'; save(); sel=null; renderAll(); renderInspector(); };
+document.getElementById('audioBody').addEventListener('change',e=>{ const t=e.target, S=state.session, ap=topo.audio; if(!ap) return;
+  S.audio=normAudio(S.audio,{has:()=>true}); const A=S.audio;
+  const swap=(f,key,val)=>{ const row=ap.rows.find(r=>r.key===key); if(!row||!val) return; const other=ap.rows.find(r=>r!==row&&r[f]===val&&(f!=='umc'||r.ret!=='mix')); if(other&&row[f]) A[f][other.key]=row[f]; A[f][key]=val; };
+  if(t.dataset.am) swap('mix',t.dataset.am,+t.value);
+  else if(t.dataset.au) swap('umc',t.dataset.au,+t.value);
+  else if(t.dataset.ar){ A.ret[t.dataset.ar]=t.value; if(t.value==='mix') delete A.umc[t.dataset.ar]; }
+  else if(t.dataset.acfg) A[t.dataset.acfg]=+t.value;
+  else return;
+  save(); renderAll(); });
+document.getElementById('audioBody').addEventListener('click',e=>{ if(e.target.id!=='audReset') return; const A=state.session.audio; A.mix={}; A.umc={}; A.ret={}; save(); renderAll(); toastInfo('Audio patch auto-assigned again.'); });
 document.getElementById('clkList').onchange=e=>{ if(e.target.name!=='clk') return; state.session.clockMaster=e.target.value; save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('gearPick').onclick=e=>{ const b=e.target.closest('[data-gact]'); if(!b) return; const id=b.dataset.gact, a=state.session.activeIds; if(a.includes(id)) state.session.activeIds=a.filter(x=>x!==id); else a.push(id); save(); sel=null; renderAll(); renderInspector(); };
 document.getElementById('playsBox').onclick=e=>{ const b=e.target.closest('[data-pr]'); if(!b) return; const r=b.dataset.pr, p=b.dataset.pp, S=state.session; S.plays=S.plays||{};

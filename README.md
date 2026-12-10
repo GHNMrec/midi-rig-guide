@@ -13,7 +13,13 @@ A single-page phone app for a dawless MIDI rig built around a Nome II clock, a C
 - **Who plays whom:** pick the players (gear that sends notes), then narrow which players each machine hears. The H4
   preset sets the matching router links. Gear sharing one Quadra Thru output hears every player chosen for any of
   them, and the player riding the clock cable can't be left out; the app warns about both.
-- **Scenes** save the whole session: mode, clock, players, who plays whom, active gear, channels and BPM.
+- **Scenes** save the whole session: mode, clock, players, who plays whom, active gear, channels, BPM and the audio
+  patch.
+- **Print mode** plays an Ableton arrangement through the hardware (Ableton leads the clock through the Nome II; the
+  Syntakt can still run its patterns). The **Audio** section plans each instrument output → Mackie channel → return
+  (channel insert as a direct out, an aux send, or mix only) → UMC1820 input → Ableton track, with stereo pairs on
+  odd/even inputs. The Mackie Tape Out feeds the DR-05X in the same pass. Default instrument outputs are a starting
+  point: check them against your units and edit them in Gear.
 - **H4 preset ⇩** exports the current rig or scene as an HxMIDI Tools preset (`.hxp`). On iPhone the share sheet opens:
   1. Save the file into the HxMIDI Tools folder. iPhone exports have no file extension, matching what HxMIDI Tools
      on iOS saves; it fails to load `.hxp` files with "ProductID not found". Use a preset saved by the iPhone app as
